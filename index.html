@@ -3,91 +3,97 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#16203a">
+<meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icono-192.png">
 <link rel="apple-touch-icon" href="icono-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@500..900&family=Geist:wght@300..700&display=swap" rel="stylesheet">
 <title>Inglés hablado</title>
 <style>
-  :root {
-    --noche:#16203a; --noche2:#1e2a4a; --linea:#2c3a62; --texto:#f3f6fb; --suave:#a9b6cf;
-    --celeste:#8cc8f2; --sol:#ffc83d; --menta:#6ee7b7; --coral:#ff8a7a;
-    --letra:"Bricolage Grotesque", system-ui, sans-serif;
-  }
+  :root { --negro:#000; --blanco:#fff; --gris:#8c8c8c; --linea:#262626; --sube:#0f0f0f; --letra:"Geist", system-ui, sans-serif; --puntos:"Doto", "Geist", monospace; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html, body { margin:0; height:100%; background:var(--noche); color:var(--texto); font:17px/1.5 var(--letra); font-optical-sizing:auto; }
-  main { max-width:520px; margin:0 auto; min-height:100%; display:flex; flex-direction:column; padding:max(18px, env(safe-area-inset-top)) 20px max(18px, env(safe-area-inset-bottom)); }
+  html, body { margin:0; height:100%; background:var(--negro); color:var(--blanco); font:16px/1.55 var(--letra); -webkit-font-smoothing:antialiased; }
+  main { max-width:520px; margin:0 auto; min-height:100%; display:flex; flex-direction:column; padding:max(18px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom)); }
   main.en-charla { height:100vh; height:100dvh; min-height:0; }
-  h1 { font-size:42px; line-height:1.02; font-weight:800; letter-spacing:-1.2px; margin:8px 0 6px; font-variation-settings:"opsz" 96; }
-  h2 { font-size:21px; font-weight:700; letter-spacing:-.3px; margin:28px 0 10px; }
+  h1 { font:900 44px/1 var(--puntos); letter-spacing:-.5px; margin:10px 0 8px; }
+  h2 { font-size:15px; font-weight:600; color:var(--gris); margin:30px 0 12px; }
   p { margin:6px 0; }
-  .suave { color:var(--suave); font-size:15px; }
-  a { color:var(--sol); }
+  .suave { color:var(--gris); font-size:14px; }
+  a { color:var(--blanco); }
   button { font:inherit; color:inherit; border:0; background:none; cursor:pointer; }
-  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline:2px solid var(--sol); outline-offset:2px; }
-  .boton { display:block; width:100%; padding:16px 18px; margin:10px 0; border-radius:18px; background:var(--sol); color:#2a1d00; font-weight:700; font-size:18px; text-align:center; text-decoration:none; }
-  .boton.segundo { background:var(--noche2); color:var(--texto); font-weight:600; }
-  .boton:disabled { opacity:.45; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline:1px solid var(--blanco); outline-offset:3px; }
+  .boton { display:block; width:100%; padding:15px 18px; margin:10px 0; border-radius:999px; background:var(--blanco); color:var(--negro); font-weight:600; font-size:16px; text-align:center; text-decoration:none; }
+  .boton.segundo { background:none; color:var(--blanco); border:1px solid #3a3a3a; }
+  .boton:disabled { opacity:.4; }
   .boton:active { transform:scale(.985); }
   .arriba { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:40px; }
-  .volver { color:var(--suave); font-size:16px; padding:8px 0; }
-  input, select { width:100%; padding:14px 16px; border-radius:14px; border:1px solid var(--linea); background:#111a30; color:var(--texto); font:inherit; margin:6px 0 12px; }
+  .volver { color:var(--gris); font-size:15px; padding:8px 0; }
+  input, select { width:100%; padding:14px 16px; border-radius:12px; border:1px solid var(--linea); background:var(--negro); color:var(--blanco); font:inherit; margin:4px 0 12px; }
+  input::placeholder { color:#5c5c5c; }
   /* inicio */
-  .personas { display:flex; gap:8px; overflow-x:auto; padding:4px 0 2px; scrollbar-width:none; }
-  .persona { flex:none; padding:8px 16px; border-radius:999px; background:var(--noche2); color:var(--suave); font-weight:600; font-size:15px; }
-  .persona.si { background:var(--texto); color:var(--noche); }
-  .heroe { display:block; width:100%; margin:0 0 4px; padding:0; text-align:center; }
-  .heroe canvas { width:min(78vw, 300px); height:min(78vw, 300px); display:block; margin:-18px auto -34px; }
-  .heroe b { display:block; font-size:30px; font-weight:800; letter-spacing:-.6px; }
-  .heroe span { color:var(--suave); font-size:16px; }
-  .temas { display:flex; gap:10px; overflow-x:auto; margin:0 -20px; padding:4px 20px 8px; scrollbar-width:none; scroll-snap-type:x mandatory; scroll-padding-inline:20px; }
-  .tema { flex:none; width:118px; padding:14px 12px 12px; border-radius:20px; background:var(--noche2); text-align:left; scroll-snap-align:start; }
-  .tema i { display:block; font-style:normal; font-size:30px; line-height:1; margin-bottom:10px; }
-  .tema b { display:block; font-size:15px; font-weight:700; line-height:1.2; }
-  .tema.repaso { background:#3a2f12; }
-  .dos { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px; }
-  .baldosa { padding:16px; border-radius:20px; background:var(--noche2); text-align:left; min-height:118px; display:flex; flex-direction:column; justify-content:space-between; }
-  .baldosa .grande { font-size:38px; font-weight:800; letter-spacing:-1px; line-height:1; }
-  .baldosa small { color:var(--suave); font-size:14px; line-height:1.3; }
-  .pie { display:flex; justify-content:center; margin-top:auto; padding-top:26px; }
+  .personas { display:flex; gap:6px; overflow-x:auto; padding:2px 0; scrollbar-width:none; }
+  .persona { flex:none; padding:7px 14px; border-radius:999px; border:1px solid var(--linea); color:var(--gris); font-size:14px; font-weight:500; }
+  .persona.si { background:var(--blanco); border-color:var(--blanco); color:var(--negro); }
+  .heroe { display:block; width:100%; margin:6px 0 0; padding:0; text-align:center; }
+  .heroe canvas { width:min(74vw, 280px); height:min(74vw, 280px); display:block; margin:0 auto 14px; }
+  .heroe b { display:block; font-size:22px; font-weight:600; letter-spacing:-.3px; }
+  .heroe span { color:var(--gris); font-size:15px; }
+  .temas { display:flex; gap:8px; overflow-x:auto; margin:0 -20px; padding:0 20px 6px; scrollbar-width:none; scroll-snap-type:x mandatory; scroll-padding-inline:20px; }
+  .tema { flex:none; width:108px; height:112px; padding:14px 12px 12px; border-radius:16px; border:1px solid var(--linea); text-align:left; scroll-snap-align:start; display:flex; flex-direction:column; justify-content:space-between; }
+  .tema svg { width:36px; height:36px; display:block; }
+  .tema b { display:block; font-size:14px; font-weight:500; line-height:1.25; }
+  .tema.repaso { background:var(--blanco); color:var(--negro); border-color:var(--blanco); }
+  .dos { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+  .baldosa { padding:16px; border-radius:16px; border:1px solid var(--linea); text-align:left; min-height:122px; display:flex; flex-direction:column; justify-content:space-between; }
+  .baldosa .grande { font:300 46px/1 var(--letra); letter-spacing:-1.5px; font-variant-numeric:tabular-nums; }
+  .baldosa .nivelito { font:900 42px/1 var(--puntos); }
+  .baldosa svg { width:44px; height:44px; display:block; }
+  .baldosa small { color:var(--gris); font-size:13px; line-height:1.35; }
+  .pie { display:flex; justify-content:center; margin-top:auto; padding-top:24px; }
   /* charla */
+  .reloj { font-size:15px; color:var(--gris); font-variant-numeric:tabular-nums; min-width:40px; text-align:right; }
   .charla { flex:1; display:flex; flex-direction:column; min-height:0; }
-  .mensajes { flex:1; min-height:0; overflow-y:auto; padding:10px 0 14px; display:flex; flex-direction:column; gap:10px; }
-  .msj { flex-shrink:0; max-width:88%; padding:11px 15px; border-radius:22px; white-space:pre-wrap; font-size:17px; }
-  .msj.tutor { background:var(--noche2); align-self:flex-start; border-bottom-left-radius:6px; }
-  .msj.yo { background:rgba(140,200,242,.16); color:#dbefff; align-self:flex-end; border-bottom-right-radius:6px; }
-  .msj.aviso { align-self:center; color:var(--suave); font-size:14px; text-align:center; padding:4px 10px; }
-  .en { color:var(--sol); font-weight:700; background:rgba(255,200,61,.12); border-radius:6px; padding:0 4px; }
-  .mando { text-align:center; padding-top:4px; }
-  .orbe { display:block; margin:0 auto; padding:0; border-radius:50%; }
-  .orbe canvas { width:176px; height:176px; display:block; }
-  .estado { min-height:26px; font-weight:600; font-size:16px; margin:2px 0 8px; }
+  .mensajes { flex:1; min-height:0; overflow-y:auto; padding:12px 0 14px; display:flex; flex-direction:column; gap:10px; }
+  .msj { flex-shrink:0; max-width:86%; padding:11px 15px; border-radius:18px; white-space:pre-wrap; font-size:16px; }
+  .msj.tutor { background:var(--sube); border:1px solid var(--linea); align-self:flex-start; border-bottom-left-radius:5px; }
+  .msj.yo { background:var(--blanco); color:var(--negro); align-self:flex-end; border-bottom-right-radius:5px; }
+  .msj.aviso { align-self:center; color:var(--gris); font-size:13px; text-align:center; padding:4px 10px; }
+  .en { background:var(--blanco); color:var(--negro); font-weight:600; border-radius:5px; padding:0 5px; }
+  .msj.yo .en { background:var(--negro); color:var(--blanco); }
+  .mando { text-align:center; padding-top:6px; border-top:1px solid var(--linea); }
+  .orbe { display:block; margin:8px auto 0; padding:0; border-radius:50%; }
+  .orbe canvas { width:150px; height:150px; display:block; }
+  .estado { min-height:24px; font-size:15px; font-weight:500; margin:8px 0 10px; }
   .acciones { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; }
-  .acciones button { padding:10px 14px; border-radius:14px; background:var(--noche2); font-size:15px; font-weight:600; }
-  .acciones button:disabled { opacity:.4; }
-  .acciones .fin { background:var(--texto); color:var(--noche); }
+  .acciones button { padding:9px 15px; border-radius:999px; border:1px solid #3a3a3a; font-size:14px; font-weight:500; }
+  .acciones button:disabled { opacity:.35; }
+  .acciones .fin { background:var(--blanco); color:var(--negro); border-color:var(--blanco); }
+  .acciones .fin:disabled { background:none; color:var(--gris); border-color:var(--linea); opacity:1; }
   /* informes */
-  .nivel { display:flex; gap:16px; align-items:center; margin:6px 0 10px; }
-  .nivel .letra { flex:none; width:92px; height:92px; border-radius:28px; background:var(--sol); color:#2a1d00; display:flex; align-items:center; justify-content:center; font-size:40px; font-weight:800; letter-spacing:-1px; }
+  .nivel { display:flex; gap:16px; align-items:center; margin:8px 0 6px; }
+  .nivel .letra { flex:none; width:96px; height:96px; border-radius:20px; background:var(--blanco); color:var(--negro); display:flex; align-items:center; justify-content:center; font:900 44px/1 var(--puntos); }
+  .nivel h2 { color:var(--blanco); font-size:20px; margin:0 0 4px; }
   .lista { list-style:none; padding:0; margin:0; }
-  .lista li { padding:12px 0; border-bottom:1px solid var(--linea); }
-  .dijo { color:var(--coral); text-decoration:line-through; text-decoration-thickness:1.5px; }
-  .sedice { color:var(--menta); font-weight:700; }
-  .regla { color:var(--suave); font-size:15px; }
-  .nota { background:var(--noche2); border-radius:20px; padding:16px 18px; margin:12px 0; }
+  .lista li { padding:13px 0; border-bottom:1px solid var(--linea); }
+  .dijo { color:#6b6b6b; text-decoration:line-through; }
+  .sedice { font-weight:700; }
+  .regla { color:var(--gris); font-size:14px; }
+  .nota { border:1px solid var(--linea); border-radius:16px; padding:16px 18px; margin:12px 0; }
   .cargando { text-align:center; padding:70px 10px; }
-  .cargando canvas { width:200px; height:200px; display:block; margin:0 auto 10px; }
-  .error { color:var(--coral); }
+  .cargando canvas { width:170px; height:170px; display:block; margin:0 auto 18px; }
+  .error { color:var(--blanco); font-weight:600; }
   /* ajustes */
   .fila { display:flex; justify-content:space-between; align-items:center; gap:14px; padding:14px 0; border-bottom:1px solid var(--linea); }
-  .fila input[type=checkbox] { width:24px; height:24px; margin:0; accent-color:var(--sol); flex:none; }
-  .opciones { display:flex; gap:6px; background:#111a30; border-radius:16px; padding:5px; margin:6px 0 4px; }
-  .opciones button { flex:1; padding:10px 6px; border-radius:12px; font-size:14px; font-weight:600; color:var(--suave); }
-  .opciones button.si { background:var(--texto); color:var(--noche); }
-  @media (prefers-reduced-motion: reduce) { .boton:active { transform:none; } }
+  .fila input[type=checkbox] { appearance:none; width:44px; height:26px; margin:0; padding:0; border-radius:999px; border:1px solid #3a3a3a; background:var(--negro); position:relative; flex:none; cursor:pointer; }
+  .fila input[type=checkbox]::after { content:""; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:#5c5c5c; transition:transform .15s; }
+  .fila input[type=checkbox]:checked { background:var(--blanco); border-color:var(--blanco); }
+  .fila input[type=checkbox]:checked::after { transform:translateX(18px); background:var(--negro); }
+  .opciones { display:flex; gap:4px; border:1px solid var(--linea); border-radius:999px; padding:4px; margin:4px 0; }
+  .opciones button { flex:1; padding:9px 4px; border-radius:999px; font-size:13px; font-weight:500; color:var(--gris); white-space:nowrap; }
+  .opciones button.si { background:var(--blanco); color:var(--negro); }
+  @media (prefers-reduced-motion: reduce) { .boton:active { transform:none; } .fila input[type=checkbox]::after { transition:none; } }
 </style>
 </head>
 <body>
@@ -101,18 +107,35 @@ const WS_URL = "wss://generativelanguage.googleapis.com/ws/google.ai.generativel
 const API = "https://generativelanguage.googleapis.com/v1beta/models/";
 const VOCES = [["Puck", "hombre, canchero"], ["Enzo", "hombre, cálido"], ["Orus", "hombre, firme"], ["Fenrir", "hombre, con energía"], ["Kore", "mujer, firme"], ["Aoede", "mujer, suave"]];
 const TEMAS = [
-  ["libre", "💬", "De todo un poco", "Charla libre: preguntale de su vida, de su día y de lo que le gusta, y seguí lo que te cuente."],
-  ["presentarme", "👋", "Presentarme", "Enseñale a presentarse: nombre, edad, de dónde es, qué estudia o en qué trabaja, qué le gusta."],
-  ["dia", "☀️", "Mi día", "Charlen de su día: qué hizo hoy y ayer, su rutina y sus planes para mañana."],
-  ["juegos", "🎮", "Videojuegos", "Charlen de videojuegos: a qué juega, cómo juega, qué le gusta, partidas épicas."],
-  ["series", "🍿", "Pelis y series", "Charlen de pelis y series que le gustan: que cuente historias y describa personajes."],
-  ["musica", "🎧", "Música", "Charlen de música: qué escucha, artistas, letras en inglés que conoce."],
-  ["futbol", "⚽", "Fútbol", "Charlen de fútbol: su equipo, partidos, jugadores, cómo se dicen las jugadas en inglés."],
-  ["viaje", "✈️", "De viaje", "Juego de rol: viajan juntos. Aeropuerto, hotel, pedir indicaciones en una ciudad de afuera."],
-  ["restaurante", "🍔", "En un bar", "Juego de rol: vos sos el mozo de un bar en Estados Unidos. Tiene que pedir, preguntar y pagar en inglés."],
-  ["entrevista", "💼", "Entrevista de trabajo", "Juego de rol: vos sos el que hace la entrevista de trabajo, en inglés simple, y lo ayudás en español."],
-  ["amor", "❤️", "Amigos y pareja", "Charlen de amigos, pareja, salidas y planes, con frases útiles para invitar, halagar y contar."],
+  ["libre", "charla", "De todo un poco", "Charla libre: preguntale de su vida, de su día y de lo que le gusta, y seguí lo que te cuente."],
+  ["presentarme", "persona", "Presentarme", "Enseñale a presentarse: nombre, edad, de dónde es, qué estudia o en qué trabaja, qué le gusta."],
+  ["dia", "sol", "Mi día", "Charlen de su día: qué hizo hoy y ayer, su rutina y sus planes para mañana."],
+  ["juegos", "joystick", "Videojuegos", "Charlen de videojuegos: a qué juega, cómo juega, qué le gusta, partidas épicas."],
+  ["series", "play", "Pelis y series", "Charlen de pelis y series que le gustan: que cuente historias y describa personajes."],
+  ["musica", "nota", "Música", "Charlen de música: qué escucha, artistas, letras en inglés que conoce."],
+  ["futbol", "pelota", "Fútbol", "Charlen de fútbol: su equipo, partidos, jugadores, cómo se dicen las jugadas en inglés."],
+  ["viaje", "avion", "De viaje", "Juego de rol: viajan juntos. Aeropuerto, hotel, pedir indicaciones en una ciudad de afuera."],
+  ["restaurante", "taza", "En un bar", "Juego de rol: vos sos el mozo de un bar en Estados Unidos. Tiene que pedir, preguntar y pagar en inglés."],
+  ["entrevista", "valija", "Entrevista de trabajo", "Juego de rol: vos sos el que hace la entrevista de trabajo, en inglés simple, y lo ayudás en español."],
+  ["amor", "corazon", "Amigos y pareja", "Charlen de amigos, pareja, salidas y planes, con frases útiles para invitar, halagar y contar."],
 ];
+/* íconos de 11 × 11 puntos (X = prendido) */
+const ICONOS = {
+  charla: ["...........", "..XXXXXXX..", ".XXXXXXXXX.", "XXXXXXXXXXX", "XX.XX.XX.XX", "XXXXXXXXXXX", ".XXXXXXXXX.", "..XXXXXXX..", "..XX.......", ".X.........", "..........."],
+  persona: ["....XXX....", "...XXXXX...", "...XXXXX...", "...XXXXX...", "....XXX....", "...........", "..XXXXXXX..", ".XXXXXXXXX.", "XXXXXXXXXXX", "XXXXXXXXXXX", "..........."],
+  sol: [".....X.....", ".X...X...X.", "..X.....X..", "....XXX....", "...XXXXX...", "XX.XXXXX.XX", "...XXXXX...", "....XXX....", "..X.....X..", ".X...X...X.", ".....X....."],
+  joystick: ["...........", "...........", ".XXXXXXXXX.", "XX.XXXXX.XX", "X...XXX.X.X", "XX.XXXXX.XX", "XXXXXXXXXXX", "XXXX...XXXX", "XXX.....XXX", ".X.......X.", "..........."],
+  play: ["...........", ".XXXXXXXXX.", ".X.......X.", ".X..X....X.", ".X..XX...X.", ".X..XXX..X.", ".X..XX...X.", ".X..X....X.", ".X.......X.", ".XXXXXXXXX.", "..........."],
+  nota: ["...........", "...XXXXXXX.", "...XXXXXXX.", "...X.....X.", "...X.....X.", "...X.....X.", ".XXX...XXX.", "XXXX..XXXX.", "XXXX..XXXX.", ".XX....XX..", "..........."],
+  pelota: ["...XXXXX...", ".XX..X..XX.", ".X..XXX..X.", "X..XXXXX..X", "X...XXX...X", "XX.......XX", "XXX.....XXX", "X..X...X..X", ".X..XXX..X.", ".XX..X..XX.", "...XXXXX..."],
+  avion: [".....X.....", "....XXX....", "....XXX....", "...XXXXX...", ".XXXXXXXXX.", "XXXXXXXXXXX", "....XXX....", "....XXX....", "...XXXXX...", "..XX.X.XX..", "..........."],
+  taza: ["...X..X....", "..X..X.....", "...X..X....", "...........", "XXXXXXXXX..", "XXXXXXXXXXX", "XXXXXXXX..X", "XXXXXXXX..X", "XXXXXXXXXXX", ".XXXXXXX...", "..XXXXX...."],
+  valija: ["...........", "...XXXXX...", "...X...X...", "XXXXXXXXXXX", "XXXXXXXXXXX", "XXXXXXXXXXX", "X...XXX...X", "XXXXXXXXXXX", "XXXXXXXXXXX", "XXXXXXXXXXX", "..........."],
+  corazon: ["...........", "..XX...XX..", ".XXXX.XXXX.", "XXXXXXXXXXX", "XXXXXXXXXXX", "XXXXXXXXXXX", ".XXXXXXXXX.", "..XXXXXXX..", "...XXXXX...", "....XXX....", ".....X....."],
+  diana: ["...XXXXX...", ".XX.....XX.", ".X..XXX..X.", "X..X...X..X", "X.X.....X.X", "X.X..X..X.X", "X.X.....X.X", "X..X...X..X", ".X..XXX..X.", ".XX.....XX.", "...XXXXX..."],
+};
+const icono = (n) => `<svg viewBox="0 0 11 11" aria-hidden="true">${ICONOS[n].flatMap((fila, y) => [...fila].map((c, x) =>
+  c === "X" ? `<circle cx="${x + 0.5}" cy="${y + 0.5}" r="0.4" fill="currentColor"/>` : `<circle cx="${x + 0.5}" cy="${y + 0.5}" r="0.16" fill="currentColor" opacity="0.18"/>`)).join("")}</svg>`;
 const IDIOMA = {
   1: (n) => `La charla es en ESPAÑOL rioplatense (de vos, acento argentino). En inglés decís solo las palabras y frases útiles del tema (2 o 3 por turno), bien pronunciadas, y le pedís a ${n} que las use o las repita.`,
   2: (n) => `Hablás mitad en español rioplatense y mitad en inglés: frases cortas y simples en inglés, y en español explicás, bromeás y ayudás. Animá a ${n} a contestar en inglés.`,
@@ -144,7 +167,7 @@ const perfil = () => db.perfiles.find((p) => p.id === db.actual) || db.perfiles[
 /* ---------- utilidades ---------- */
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-// lo que el profe dice en inglés suele venir entre ** o entre comillas: se resalta en amarillo
+// lo que el profe dice en inglés suele venir entre ** o entre comillas: se resalta invertido
 const conIngles = (s) => esc(String(s ?? "").trim()).replace(/\*\*(.+?)\*\*/g, '<b class="en">$1</b>').replace(/\*/g, "")
   .replace(/&quot;([^&]{1,80}?)&quot;|[“”]([^“”]{1,80}?)[“”]/g, (_, a, b) => `<b class="en">${a || b}</b>`);
 const app = $("#app");
@@ -161,55 +184,57 @@ function wav16k(trozos) {
 const hoy = () => new Date().toLocaleDateString("es-AR", { day: "numeric", month: "numeric", year: "2-digit" });
 const MENOS_MOV = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* ---------- las dos burbujas: celeste = vos, sol = el profe ---------- */
-class Burbujas {
-  constructor(cv) {
-    this.cv = cv; this.g = cv.getContext("2d"); this.estado = "quieto"; this.yo = 0; this.profe = 0; this.espera = 0;
-    this.ly = 0; this.lp = 0; this.ey = 0.5; this.giro = 0; this.t0 = performance.now(); this.ult = this.t0;
+/* ---------- la matriz de puntos: vos = se prende desde el centro, el profe = ecualizador ---------- */
+class Matriz {
+  constructor(cv, n = 21) {
+    this.cv = cv; this.g = cv.getContext("2d"); this.n = n; this.estado = "quieto"; this.yo = 0; this.profe = 0; this.espera = 0;
+    this.ly = 0; this.lp = 0; this.t0 = performance.now(); const k = Math.ceil(n / 2);
+    this.bandas = new Array(k).fill(0); this.lb = new Array(k).fill(0); this.rel = new Array(k).fill(0);
+    this.orden = Array.from({ length: k }, (_, i) => (i % 2 ? Math.min(k - 1, i + 2) : i) % k); // columnas vecinas con bandas distintas: parece una onda, no un rombo
     requestAnimationFrame(this.cuadro);
   }
   cuadro = (ahora) => {
     if (!this.cv.isConnected) return; // la pantalla cambió: se apaga sola
     const d = devicePixelRatio || 1, W = Math.round(this.cv.clientWidth * d), H = Math.round(this.cv.clientHeight * d);
     if (this.cv.width !== W || this.cv.height !== H) { this.cv.width = W; this.cv.height = H; }
-    const g = this.g, t = (ahora - this.t0) / 1000, dt = Math.min(0.05, (ahora - this.ult) / 1000), m = Math.min(W, H); this.ult = ahora;
-    const e = this.estado, quieto = e === "quieto" || e === "pausa";
-    const objY = quieto ? 0.06 + 0.05 * Math.sin(t * 1.3) : this.yo, objP = quieto ? 0.06 + 0.05 * Math.sin(t * 1.3 + 2) : this.profe;
-    this.ly += (objY - this.ly) * 0.22; this.lp += (objP - this.lp) * 0.22;
-    const foco = e === "escucho" || e === "hablas" ? 1 : e === "profe" ? 0 : 0.5; // quién está al frente
-    this.ey += (foco - this.ey) * 0.07;
-    if (e === "pensando" && !MENOS_MOV) this.giro += dt * 2.2; else this.giro += dt * 0.25;
-    g.clearRect(0, 0, W, H);
-    const cx = W / 2, cy = H / 2, R = m * 0.26, sep = m * 0.11 * (0.35 + 0.65 * (1 - Math.abs(this.ey - 0.5) * 2) ** 0.5);
-    const a = this.giro + Math.PI;
-    const cy1 = { x: cx + Math.cos(a) * sep, y: cy + Math.sin(a) * sep * 0.55 }, cp1 = { x: cx - Math.cos(a) * sep, y: cy - Math.sin(a) * sep * 0.55 };
-    g.globalAlpha = e === "pausa" ? 0.35 : 1;
-    g.globalCompositeOperation = "screen";
-    const ry = R * (0.72 + 0.34 * this.ey) * (1 + Math.min(0.5, this.ly * 0.7));
-    const rp = R * (0.72 + 0.34 * (1 - this.ey)) * (1 + Math.min(0.5, this.lp * 0.7));
-    gota(g, cy1, ry, "#8cc8f2", "#e3f3ff", t * 1.0, 1.1, this.ly);
-    gota(g, cp1, rp, "#ffc83d", "#fff1c4", t * 1.15, 3.7, this.lp);
-    g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
-    if (this.espera > 0.02) { // el anillo que se llena mientras te espera en una pausa
-      g.strokeStyle = "rgba(243,246,251,.9)"; g.lineWidth = m * 0.014; g.lineCap = "round";
-      g.beginPath(); g.arc(cx, cy, m * 0.46, -Math.PI / 2, -Math.PI / 2 + Math.min(1, this.espera) * Math.PI * 2); g.stroke();
+    const g = this.g, t = (ahora - this.t0) / 1000, n = this.n, c = (n - 1) / 2, paso = Math.min(W, H) / n, e = this.estado;
+    const vos = e === "escucho" || e === "hablas";
+    this.ly += ((vos ? this.yo : 0) - this.ly) * 0.3; this.lp += ((e === "profe" ? this.profe : 0) - this.lp) * 0.3;
+    for (let b = 0; b < this.lb.length; b++) this.lb[b] += ((e === "profe" ? this.bandas[b] : 0) - this.lb[b]) * 0.35;
+    if (e === "profe") { // cada columna, de la banda más floja (0) a la más fuerte (1): se ve la forma de la voz, no un disco lleno
+      const lo = Math.min(...this.lb), hi = Math.max(...this.lb);
+      this.rel = this.orden.map((k) => ((this.lb[k] - lo) / (hi - lo + 0.04)) ** 1.5);
     }
+    g.clearRect(0, 0, W, H); g.fillStyle = "#fff";
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const dx = i - c, dy = j - c, r = Math.hypot(dx, dy);
+      if (r > c + 0.35) continue;
+      let v = 0.13;
+      if (e === "quieto") { // ondas lentas desde el centro
+        const w = MENOS_MOV ? 0 : Math.max(0, Math.sin(r * 0.85 - t * 2)) ** 8;
+        v = 0.13 + 0.55 * w * (1 - r / (c + 2)) + (r < 1.5 ? 0.5 : 0);
+      } else if (vos) {
+        const R = 1.2 + this.ly * (c - 0.5);
+        v = r <= R ? 1 : r < R + 1.4 ? 0.13 + 0.6 * (1 - (r - R) / 1.4) : 0.13;
+        if (this.ly < 0.04 && r < 1.5) v = 0.55 + (MENOS_MOV ? 0 : 0.35 * Math.sin(t * 4)); // te está esperando
+      } else if (e === "profe") {
+        const alto = (0.06 + 0.94 * Math.min(1, this.lp * 1.1) * this.rel[Math.min(this.rel.length - 1, Math.round(Math.abs(dx)))]) * (c + 0.5); // alto = volumen, forma = frecuencias
+        v = Math.abs(dx) % 2 === 0 && Math.abs(dy) <= alto ? 1 - 0.35 * (Math.abs(dy) / (alto + 1)) : 0.13; // barras con una columna apagada en el medio
+      } else if (e === "pensando") { // una luz que da vueltas por el borde
+        const ang = (Math.atan2(dx, -dy) + 6.283) % 6.283, cola = ((t * 5 - ang) % 6.283 + 6.283) % 6.283;
+        v = r > c - 1.6 ? 0.13 + 0.87 * Math.max(0, 1 - cola / 2.4) : r < 1.5 ? 0.4 : 0.13;
+      } else if (e === "pausa") {
+        v = Math.abs(dy) <= 3 && (Math.abs(dx - 1.5) < 0.6 || Math.abs(dx + 1.5) < 0.6) ? 0.9 : 0.08;
+      }
+      if (this.espera > 0.02 && r > c - 1.2) { // el borde se llena mientras te espera en una pausa
+        const ang = (Math.atan2(dx, -dy) + 6.283) % 6.283; if (ang / 6.283 <= this.espera) v = 1;
+      }
+      g.globalAlpha = Math.min(1, v);
+      g.beginPath(); g.arc((i + 0.5) * paso, (j + 0.5) * paso, paso * (0.2 + 0.17 * Math.min(1, v)), 0, 6.283); g.fill();
+    }
+    g.globalAlpha = 1;
     requestAnimationFrame(this.cuadro);
   };
-}
-function gota(g, c, r, color, brillo, t, semilla, nivel) {
-  const n = 72, amp = (MENOS_MOV ? 0.015 : 0.045) + Math.min(0.3, nivel * 0.35);
-  g.beginPath();
-  for (let i = 0; i <= n; i++) {
-    const a = (i / n) * Math.PI * 2;
-    const k = 1 + amp * (0.5 * Math.sin(3 * a + t * 1.7 + semilla) + 0.3 * Math.sin(5 * a - t * 1.3 + semilla * 2) + 0.2 * Math.sin(2 * a + t * 0.9));
-    const x = c.x + Math.cos(a) * r * k, y = c.y + Math.sin(a) * r * k;
-    i ? g.lineTo(x, y) : g.moveTo(x, y);
-  }
-  g.closePath();
-  const gr = g.createRadialGradient(c.x - r * 0.35, c.y - r * 0.4, r * 0.05, c.x, c.y, r * 1.15);
-  gr.addColorStop(0, brillo); gr.addColorStop(0.55, color); gr.addColorStop(1, color);
-  g.fillStyle = gr; g.fill();
 }
 
 /* ---------- pedidos de texto (informe y resumen) ---------- */
@@ -263,7 +288,7 @@ class Microfono {
 class Parlante {
   constructor() {
     this.ctx = new AudioContext(); this.t = 0; this.fuentes = new Set();
-    this.oido = this.ctx.createAnalyser(); this.oido.fftSize = 1024; this.oido.connect(this.ctx.destination); this.muestras = new Float32Array(1024);
+    this.oido = this.ctx.createAnalyser(); this.oido.fftSize = 1024; this.oido.smoothingTimeConstant = 0.5; this.oido.connect(this.ctx.destination); this.muestras = new Float32Array(1024);
   }
   poner(dato) {
     const bin = atob(dato), n = bin.length >> 1, buf = this.ctx.createBuffer(1, n, 24000), d = buf.getChannelData(0);
@@ -271,6 +296,16 @@ class Parlante {
     const s = this.ctx.createBufferSource(); s.buffer = buf; s.connect(this.oido);
     const t0 = Math.max(this.ctx.currentTime + 0.04, this.t); s.start(t0); this.t = t0 + buf.duration;
     this.fuentes.add(s); s.onended = () => { this.fuentes.delete(s); if (!this.fuentes.size) this.alCallar?.(); };
+  }
+  bandas(k) { // energía de la voz del profe en k bandas, de graves (120 Hz) a agudos (4 kHz)
+    const f = this.frec || (this.frec = new Uint8Array(this.oido.frequencyBinCount)), hz = this.ctx.sampleRate / this.oido.fftSize, out = [];
+    this.oido.getByteFrequencyData(f);
+    for (let b = 0; b < k; b++) {
+      const a = Math.floor(120 * (4000 / 120) ** (b / k) / hz), z = Math.max(a, Math.ceil(120 * (4000 / 120) ** ((b + 1) / k) / hz));
+      let s = 0; for (let i = a; i <= z; i++) s += f[i];
+      out.push(Math.max(0, Math.min(1, (s / (z - a + 1) - 70) / 150 * (1 + 0.8 * b / k))));
+    }
+    return out;
   }
   nivel() { this.oido.getFloatTimeDomainData(this.muestras); let e = 0; for (const x of this.muestras) e += x * x; return Math.sqrt(e / this.muestras.length); }
   callar() { for (const s of this.fuentes) { try { s.stop(); } catch (e) {} } this.fuentes.clear(); this.t = 0; }
@@ -389,7 +424,7 @@ function ir(pantalla, ...args) {
 function pClave() {
   const sinNombre = !perfil().nombre;
   app.innerHTML = `
-    <h1>Inglés hablado</h1>
+    <h1>Inglés<br>hablado</h1>
     <p class="suave">Charlás con un profe que te habla en español, te mete el inglés de a poco, te corrige y te mide el nivel.</p>
     ${sinNombre ? `<h2>¿Cómo te llamás?</h2><input id="nombre1" placeholder="Tu nombre" autocomplete="given-name">` : ""}
     <h2>Tu clave de Google</h2>
@@ -414,9 +449,9 @@ function pClave() {
 function pInicio() {
   const p = perfil(), min = Math.round(p.historial.reduce((a, h) => a + (h.minutos || 0), 0));
   app.innerHTML = `
-    <div class="arriba"><span></span><button class="volver" id="aj">Ajustes</button></div>
-    <h1>Hola, ${esc(p.nombre)}</h1>
-    ${db.perfiles.length > 1 ? `<div class="personas">${db.perfiles.map((x) => `<button class="persona ${x.id === p.id ? "si" : ""}" data-p="${x.id}">${esc(x.nombre)}</button>`).join("")}</div>` : ""}
+    <div class="arriba">${db.perfiles.length > 1 ? `<div class="personas">${db.perfiles.map((x) => `<button class="persona ${x.id === p.id ? "si" : ""}" data-p="${x.id}">${esc(x.nombre)}</button>`).join("")}</div>` : "<span></span>"}
+      <button class="volver" id="aj">Ajustes</button></div>
+    <h1>Hola,<br>${esc(p.nombre)}</h1>
     <button class="heroe" id="charlar" aria-label="Empezar a charlar">
       <canvas id="cv"></canvas>
       <b>Charlemos</b>
@@ -424,18 +459,18 @@ function pInicio() {
     </button>
     <h2>O elegí de qué hablar</h2>
     <div class="temas">
-      ${p.errores.length ? `<button class="tema repaso" data-t="errores"><i>🎯</i><b>Repasar mis errores</b></button>` : ""}
-      ${TEMAS.slice(1).map((t) => `<button class="tema" data-t="${t[0]}"><i>${t[1]}</i><b>${t[2]}</b></button>`).join("")}
+      ${p.errores.length ? `<button class="tema repaso" data-t="errores">${icono("diana")}<b>Repasar mis errores</b></button>` : ""}
+      ${TEMAS.slice(1).map((t) => `<button class="tema" data-t="${t[0]}">${icono(t[1])}<b>${t[2]}</b></button>`).join("")}
     </div>
     <div class="dos">
-      <button class="baldosa" id="nivel"><span class="grande">${esc(p.nivel || "¿?")}</span>
+      <button class="baldosa" id="nivel">${p.nivel ? `<span class="nivelito">${esc(p.nivel)}</span>` : icono("diana")}
         <small>${p.nivel ? "Tu nivel. Tocá para ver el informe" : "Medí tu nivel: 8 preguntas, 5 minutos"}</small></button>
       <button class="baldosa" id="errores"><span class="grande">${p.errores.length}</span>
-        <small>${p.errores.length === 1 ? "error guardado" : "errores guardados"} y ${p.palabras.length} palabras</small></button>
+        <small>${p.errores.length === 1 ? "Error guardado" : "Errores guardados"}, ${p.palabras.length} ${p.palabras.length === 1 ? "palabra" : "palabras"}</small></button>
     </div>
     ${min ? `<p class="suave" style="text-align:center;margin-top:14px">Llevás ${min} ${min === 1 ? "minuto" : "minutos"} hablando en ${p.historial.length} ${p.historial.length === 1 ? "charla" : "charlas"}.</p>` : ""}
     <div class="pie"><button class="volver" id="mas">Sumar a otra persona en este celu</button></div>`;
-  new Burbujas($("#cv"));
+  new Matriz($("#cv"), 23);
   app.querySelectorAll("[data-p]").forEach((b) => (b.onclick = () => { db.actual = b.dataset.p; guardar(); pInicio(); }));
   app.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => ir(pCharla, "charla", b.dataset.t)));
   $("#charlar").onclick = () => ir(pCharla, "charla", "libre");
@@ -449,10 +484,10 @@ function pCharla(modo, tema) {
   const p = perfil(), a = p.ajustes, esPrueba = modo === "prueba", manos = a.manos;
   const titulo = esPrueba ? "Prueba de nivel" : tema === "errores" ? "Repasar mis errores" : (TEMAS.find((t) => t[0] === tema) || TEMAS[0])[2];
   app.innerHTML = `
-    <div class="arriba"><button class="volver" id="salir">Salir</button><b>${esc(titulo)}</b><span class="suave" id="reloj">0:00</span></div>
+    <div class="arriba"><button class="volver" id="salir">Salir</button><b>${esc(titulo)}</b><span class="reloj" id="reloj">0:00</span></div>
     <div class="charla">
       <div class="mensajes" id="msjs"><div class="msj aviso">${esPrueba ? "Contestá como puedas, sin miedo: la prueba no corrige, solo mide." :
-        manos ? "Hablá cuando quieras. Cuando terminás, te contesta solo. Si estás pensando, te espera." : "Tocá las burbujas, hablá y volvé a tocar para mandar."}</div></div>
+        manos ? "Hablá cuando quieras. Cuando terminás, te contesta solo. Si estás pensando, te espera." : "Tocá el círculo, hablá y volvé a tocar para mandar."}</div></div>
       <div class="mando">
         <button class="orbe" id="orbe" aria-label="Empezar"><canvas id="cv"></canvas></button>
         <div class="estado" id="estado">Tocá para empezar</div>
@@ -463,7 +498,7 @@ function pCharla(modo, tema) {
         </div>
       </div>
     </div>`;
-  const bur = new Burbujas($("#cv"));
+  const bur = new Matriz($("#cv"), 19);
   const s = { fase: "inicio", turnos: [], audioAlumno: [], ultimoAudio: [], audioTurno: [], tutorCerrado: true, inicio: 0, respuestas: 0,
     yo: null, tu: null, previo: [], sube: 0, piso: 0, ultimaVoz: 0, inicioTurno: 0, cortado: false, colgar: 0, guarda: 0 };
   let mic, parlante, vivo, reloj, bloqueo, espera, medidor;
@@ -474,16 +509,15 @@ function pCharla(modo, tema) {
   function aviso(t) { const el = document.createElement("div"); el.className = "msj aviso"; el.textContent = t; msjs.appendChild(el); abajo(); }
   const texto = () => s.turnos.filter((t) => t.texto.trim()).map((t) => (t.quien === "yo" ? p.nombre.toUpperCase() : "PROFE") + ": " + t.texto.replace(/\*/g, "").trim()).join("\n");
   const TEXTOS = { inicio: "Tocá para empezar", conectando: "Conectando…", escucho: manos ? "Te escucho" : "Tocá para hablar", hablas: manos ? "Te escucho… tocá para mandar ya" : "Te escucho… tocá para mandar",
-    pensando: "Pensando…", profe: "Tocá para cortarlo y hablar", pausa: "En pausa. Tocá para seguir" };
+    pensando: "Pensando…", profe: "Tocá para cortarlo y hablar", pausa: "En pausa. Tocá para seguir", listo: "Tocá para hablar" };
   function fase(f) {
-    s.fase = f; bur.estado = f === "inicio" || f === "conectando" ? "quieto" : f; estado(TEXTOS[f] || "");
+    s.fase = f; bur.estado = f === "inicio" || f === "conectando" ? "quieto" : f === "listo" ? "escucho" : f; estado(TEXTOS[f] || "");
     orbe.setAttribute("aria-label", TEXTOS[f] || "");
     $("#repetir").disabled = !s.ultimoAudio.length; if ($("#lento")) $("#lento").disabled = !s.ultimoAudio.length;
     $("#fin").disabled = s.respuestas < (esPrueba ? 3 : 1);
     clearTimeout(espera);
-    if (f === "pensando") espera = setTimeout(() => { if (s.fase === "pensando") { aviso("No llegó respuesta. Probá decirlo de nuevo."); fase(manos ? "escucho" : "listo"); } }, 15000);
+    if (f === "pensando") espera = setTimeout(() => { if (s.fase === "pensando") { aviso("No llegó respuesta. Probá decirlo de nuevo."); turnoTuyo(); } }, 15000);
   }
-  TEXTOS.listo = "Tocá para hablar";
   const turnoTuyo = () => fase(manos ? "escucho" : "listo");
   function empezarTurno() {
     parlante.callar(); if (s.fase === "profe" && !s.tutorCerrado) s.cortado = true; s.tu = null; // si todavía estaba generando, lo que siga llegando se descarta
@@ -494,7 +528,7 @@ function pCharla(modo, tema) {
   function alTrozo(i16, rms) {
     s.piso = s.piso ? (rms < s.piso ? s.piso * 0.9 + rms * 0.1 : s.piso * 0.998 + rms * 0.002) : rms; // ruido de fondo
     const umbral = Math.max(0.012, s.piso * 2.6), ahora = performance.now();
-    bur.yo = s.fase === "hablas" || s.fase === "escucho" ? Math.min(1, rms * 9) : 0;
+    bur.yo = s.fase === "hablas" || s.fase === "escucho" ? Math.min(1, Math.sqrt(rms) * 2.2) : 0;
     if (s.fase === "hablas") {
       vivo.audio(i16);
       if (rms > umbral * 0.8) { s.ultimaVoz = ahora; s.colgar = 8; }
@@ -547,7 +581,7 @@ function pCharla(modo, tema) {
       await vivo.conectar();
       s.inicio = Date.now(); orbe.disabled = false;
       reloj = setInterval(() => { const t = Math.floor((Date.now() - s.inicio) / 1000); $("#reloj").textContent = Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); }, 1000);
-      medidor = setInterval(() => { bur.profe = parlante.hablando ? Math.min(1, parlante.nivel() * 5) : 0; }, 50);
+      medidor = setInterval(() => { const h = parlante.hablando; bur.profe = h ? Math.min(1, parlante.nivel() * 5) : 0; bur.bandas = h ? parlante.bandas(bur.bandas.length) : bur.bandas.fill(0); }, 50);
       try { bloqueo = await navigator.wakeLock?.request("screen"); } catch (e) {}
       fase("pensando"); vivo.texto("START");
     } catch (e) {
@@ -580,7 +614,7 @@ function pCharla(modo, tema) {
 async function pProcesando(esPrueba, p, charla, audio, minutos, tema) {
   app.classList.remove("en-charla"); window.scrollTo(0, 0);
   app.innerHTML = `<div class="cargando"><canvas id="cv"></canvas><b>${esPrueba ? "Escuchando tus respuestas para medir tu nivel" : "Armando tus correcciones"}</b><br><span class="suave">Tarda entre 20 y 60 segundos.</span><p class="error" id="err"></p><div id="re"></div></div>`;
-  const bur = new Burbujas($("#cv")); bur.estado = "pensando";
+  const bur = new Matriz($("#cv"), 19); bur.estado = "pensando";
   try {
     const r = await pedirJSON(esPrueba ? consignaInforme(p, charla) : consignaResumen(p, charla), audio);
     if (esPrueba) {
@@ -627,7 +661,7 @@ function pInforme(r) {
   const p = perfil();
   app.innerHTML = `
     <div class="arriba"><button class="volver" id="v">Inicio</button><span class="suave">Prueba del ${esc(r.fecha || "")}</span></div>
-    <div class="nivel"><div class="letra">${esc(r.nivel)}</div><div><h2 style="margin:0">${esc(r.detalle || r.nivel)}</h2><span class="suave">${esc(r.explicacion)}</span></div></div>
+    <div class="nivel"><div class="letra">${esc(r.nivel)}</div><div><h2>${esc(r.detalle || r.nivel)}</h2><span class="suave">${esc(r.explicacion)}</span></div></div>
     ${(r.bien || []).length ? `<h2>Lo que hacés bien</h2><ul class="lista">${r.bien.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
     ${(r.gramatica || []).length ? `<h2>Para corregir</h2>${correcciones(r.gramatica)}` : ""}
     ${(r.pronunciacion || []).length ? `<h2>Pronunciación</h2><ul class="lista">${r.pronunciacion.map((x) => `<li><b>${esc(x.palabra)}</b>: ${esc(x.problema)}<br><span class="regla">${esc(x.consejo)}</span></li>`).join("")}</ul>` : ""}
@@ -645,7 +679,7 @@ function pInforme(r) {
 function pResumen(r) {
   app.innerHTML = `
     <div class="arriba"><button class="volver" id="v">Inicio</button></div>
-    <h1>¿Cómo te fue?</h1>
+    <h1>¿Cómo<br>te fue?</h1>
     <div class="nota">${esc(r.bien)}</div>
     ${(r.correcciones || []).length ? `<h2>Correcciones</h2>${correcciones(r.correcciones)}` : `<p>Sin errores importantes. ¡Bien ahí!</p>`}
     ${(r.palabras || []).length ? `<h2>Palabras para guardar</h2><ul class="lista">${r.palabras.map((w) => `<li><b class="en">${esc(w.en)}</b> ${esc(w.es)}</li>`).join("")}</ul>` : ""}
@@ -660,7 +694,7 @@ function pErrores() {
   const p = perfil();
   app.innerHTML = `
     <div class="arriba"><button class="volver" id="v">Inicio</button><span class="suave">${esc(p.nombre)}</span></div>
-    <h1>Mis errores</h1>
+    <h1>Mis<br>errores</h1>
     ${p.errores.length ? `<button class="boton" id="pr">Repasarlos charlando</button>
       <ul class="lista">${p.errores.map((e, i) => `<li><span class="dijo">${esc(e.dijo)}</span><br><span class="sedice">${esc(e.correcto)}</span>${e.veces > 1 ? ` <span class="regla">(${e.veces} veces)</span>` : ""}<br><span class="regla">${esc(e.regla)}</span>
         <br><button class="volver" data-b="${i}">Ya lo aprendí</button></li>`).join("")}</ul>` : `<p class="suave">Todavía no hay. Aparecen después de la prueba de nivel y de cada charla.</p>`}
@@ -678,8 +712,8 @@ function pAjustes() {
     <div class="arriba"><button class="volver" id="v">Inicio</button><span class="suave">Ajustes</span></div>
     <h1>${esc(p.nombre)}</h1>
     <h2>Cuánto inglés</h2>
-    ${opciones("idioma", [[1, "Casi todo español"], [2, "Mitad y mitad"], [3, "Todo inglés"]], a.idioma)}
-    <p class="suave">Con «Casi todo español» el profe te habla en español y te mete las palabras en inglés de a poco.</p>
+    ${opciones("idioma", [[1, "Más español"], [2, "Mitad y mitad"], [3, "Todo inglés"]], a.idioma)}
+    <p class="suave">Con «Más español» el profe te habla en español y te mete las palabras en inglés de a poco.</p>
     <h2>El profe</h2>
     <select id="voz">${VOCES.map(([v, d]) => `<option value="${v}" ${v === a.voz ? "selected" : ""}>${v}: ${d}</option>`).join("")}</select>
     <label class="fila">Que me cargue con humor cuando me equivoco<input type="checkbox" id="cargadas" ${a.cargadas ? "checked" : ""}></label>
@@ -693,7 +727,7 @@ function pAjustes() {
     <h2>Clave de Google</h2>
     <p class="suave">Guardada en este celu, termina en ${esc(db.clave.slice(-4))}. Si un día no conecta, puede ser el límite del plan gratis: probá más tarde.</p>
     <button class="boton segundo" id="clave">Cambiar la clave</button>
-    ${db.perfiles.length > 1 ? `<button class="boton segundo" id="borrar" style="color:var(--coral)">Borrar a ${esc(p.nombre)} de este celu</button>` : ""}`;
+    ${db.perfiles.length > 1 ? `<button class="boton segundo" id="borrar">Borrar a ${esc(p.nombre)} de este celu</button>` : ""}`;
   const g = () => { p.nombre = $("#nombre").value.trim() || p.nombre; a.voz = $("#voz").value; a.lento = $("#lento").checked; a.cargadas = $("#cargadas").checked; a.manos = $("#manos").checked; guardar(); };
   ["#nombre", "#voz", "#lento", "#cargadas", "#manos"].forEach((q) => ($(q).onchange = g));
   for (const [id, campo] of [["idioma", "idioma"], ["espera", "espera"]])

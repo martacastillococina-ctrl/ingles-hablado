@@ -1,5 +1,5 @@
 // Guarda la app para que abra rápido y sin señal (la charla igual necesita internet). Primero pide a la red.
-const CACHE = "ingles-v2";
+const CACHE = "ingles-v3";
 const ARCHIVOS = ["./", "index.html", "manifest.webmanifest", "icono-192.png", "icono-512.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARCHIVOS))); self.skipWaiting(); });
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));

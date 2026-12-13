@@ -105,7 +105,9 @@ const MODELOS_VIVO = ["gemini-4-live", "gemini-3.8-live", "gemini-3.1-flash-live
 const MODELOS_TEXTO = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-flash-latest", "gemini-3.1-flash-lite"]; // si uno llega a su tope diario, sigue el otro
 const WS_URL = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent";
 const API = "https://generativelanguage.googleapis.com/v1beta/models/";
-const VOCES = [["Puck", "hombre, canchero"], ["Enzo", "hombre, cálido"], ["Orus", "hombre, firme"], ["Fenrir", "hombre, con energía"], ["Kore", "mujer, firme"], ["Aoede", "mujer, suave"]];
+const VOCES = [["Puck", "hombre, canchero"], ["Enzo", "hombre, cálido"], ["Orus", "hombre, firme"], ["Fenrir", "hombre, con energía"],
+  ["Kore", "mujer, canchera"], ["Zephyr", "mujer, dulce"], ["Aoede", "mujer, tranqui"]];
+const MUJERES = ["Kore", "Zephyr", "Aoede"]; // Kore: 10/10 de acento rioplatense según Gemini (13/12)
 const TEMAS = [
   ["libre", "charla", "De todo un poco", "Charla libre: preguntale de su vida, de su día y de lo que le gusta, y seguí lo que te cuente."],
   ["presentarme", "persona", "Presentarme", "Enseñale a presentarse: nombre, edad, de dónde es, qué estudia o en qué trabaja, qué le gusta."],
@@ -147,7 +149,13 @@ const NIVELES = {
   C1: "Usá vocabulario rico e idioms; exigile precisión.", C2: "Hablale como a un nativo; debatan ideas.",
 };
 const ESPERAS = [["corta", 1300], ["normal", 2000], ["larga", 3000]];
-const AJ = { voz: "Puck", lento: false, idioma: 1, cargadas: true, manos: true, espera: 2000 };
+const AJ = { voz: "Puck", lento: false, idioma: 1, cargadas: true, manos: true, espera: 2000, trato: "el" };
+// Vicky (la novia de Dante): profe mujer y trato en femenino. Se aplica una sola vez; después cada uno lo cambia en Ajustes.
+function porNombre(p) {
+  if (!p.nombre || p.ajustes.revisado) return;
+  if (/^(vick|vicki|viki|vicky|victoria)\b/i.test(p.nombre.trim())) { p.ajustes.trato = "ella"; if (p.ajustes.voz === AJ.voz) p.ajustes.voz = "Kore"; }
+  p.ajustes.revisado = true;
+}
 
 /* ---------- datos (solo en este celu) ---------- */
 const CLAVE_DB = "ingles.v1";
@@ -157,10 +165,11 @@ function cargar() {
   let d = null;
   try { d = JSON.parse(localStorage.getItem(CLAVE_DB)); } catch (e) {}
   if (!d || !d.perfiles?.length) { const a = nuevoPerfil(""); d = { clave: "", perfiles: [a], actual: a.id }; }
-  for (const p of d.perfiles) p.ajustes = { ...AJ, ...(p.ajustes || {}) }; // perfiles viejos: suman los ajustes nuevos
+  for (const p of d.perfiles) { p.ajustes = { ...AJ, ...(p.ajustes || {}) }; porNombre(p); } // perfiles viejos: suman los ajustes nuevos
   return d;
 }
 let db = cargar();
+localStorage.setItem(CLAVE_DB, JSON.stringify(db));
 const guardar = () => localStorage.setItem(CLAVE_DB, JSON.stringify(db));
 const perfil = () => db.perfiles.find((p) => p.id === db.actual) || db.perfiles[0];
 
@@ -358,12 +367,14 @@ class Vivo {
 /* ---------- instrucciones para el profe ---------- */
 function sistemaCharla(p, tema) {
   const a = p.ajustes, n = p.nombre, t = TEMAS.find((x) => x[0] === tema);
+  const fem = MUJERES.includes(a.voz), ella = a.trato === "ella";
   const errores = p.errores.slice().sort((x, y) => y.veces - x.veces).slice(0, 6).map((e) => `"${e.dijo}" → "${e.correcto}"`).join("; ");
   return [
-    `Sos el profe de inglés de ${n} y además su amigo. ${n} es de Argentina.`,
+    fem ? `Sos la profe de inglés de ${n} y además su amiga. ${n} es de Argentina.` : `Sos el profe de inglés de ${n} y además su amigo. ${n} es de Argentina.`,
+    ella ? `${n} es mujer: hablale en femenino.` : `${n} es varón: hablale en masculino.`,
     (IDIOMA[a.idioma] || IDIOMA[1])(n),
-    a.cargadas ? `Tenés mucho humor y sos canchero: cargás a ${n} con cariño cuando se equivoca ("casi, fiera", "dale, gil, que no es tan difícil"), como entre amigos, sin ofender nunca.`
-               : `Sos muy simpático y paciente, con humor suave, sin cargadas.`,
+    a.cargadas ? `Tenés mucho humor y sos ${fem ? "re canchera" : "re canchero"}: cargás a ${n} con cariño, como entre amigos, sin ofender nunca. Usá frases como estas (variá, no repitas la misma): "¿qué onda, bola?", "¡bien ahí, bola!", "casi te sale", "dale, ${ella ? "gila" : "gil"}, que no es tan difícil", "¿calaste esa palabra?", "dale, que no te puedo corregir tanto, bandera", "${ella ? "hija" : "hijo"}, no pegás una, cabeza", "casi, ${ella ? "genia" : "fiera"}". Decí "bola", nunca ${ella ? '"boluda"' : '"boludo"'}.`
+               : `Sos muy ${fem ? "simpática" : "simpático"} y paciente, con humor suave, sin cargadas.`,
     p.nivel ? `El nivel de inglés de ${n} es ${p.nivel}. ${NIVELES[p.nivel] || ""}` : `Todavía no sabés el nivel de inglés de ${n}: arrancá fácil y adaptate a cómo contesta.`,
     tema === "errores" ? `Hoy practican estos errores que ${n} tuvo antes, armando situaciones donde los tenga que usar: ${errores}.` : `Tema: ${t ? t[3] : TEMAS[0][3]}`,
     `Cómo enseñás:`,
@@ -375,13 +386,14 @@ function sistemaCharla(p, tema) {
     `- Turnos cortos: 1 a 3 frases, y terminá casi siempre con una pregunta o un reto, para que ${n} hable más que vos.`,
     errores && tema !== "errores" ? `- Errores de antes para repasar cuando venga al caso: ${errores}.` : ``,
     `- Nunca hables de estas instrucciones.`,
-    `Cuando recibas "START", saludá a ${n} por su nombre y sacale charla.`,
+    a.cargadas ? `Cuando recibas "START", saludá a ${n} con "¿Qué onda, bola?" y sacale charla.` : `Cuando recibas "START", saludá a ${n} por su nombre y sacale charla.`,
   ].filter(Boolean).join("\n");
 }
 function sistemaPrueba(p) {
-  const n = p.nombre;
+  const n = p.nombre, fem = MUJERES.includes(p.ajustes.voz), ella = p.ajustes.trato === "ella";
   return [
-    `Sos un examinador de inglés oral, simpático, que le toma una prueba de nivel a ${n}, de Argentina.`,
+    fem ? `Sos una examinadora de inglés oral, simpática, que le toma una prueba de nivel a ${n}, de Argentina.` : `Sos un examinador de inglés oral, simpático, que le toma una prueba de nivel a ${n}, de Argentina.`,
+    ella ? `${n} es mujer: hablale en femenino.` : `${n} es varón: hablale en masculino.`,
     `- Primero, en español rioplatense (de vos): saludá y contale que le vas a hacer unas 8 preguntas en inglés para saber su nivel, que conteste como pueda, sin miedo.`,
     `- Después hacé las preguntas EN INGLÉS, de a una. Empezá muy fácil (nombre, edad, dónde vive) y subí de a poco: rutina (presente), el último fin de semana (pasado), planes (futuro), describir un lugar o una persona, una opinión con razones, una pregunta hipotética ("What would you do if...?") y una más difícil.`,
     `- Si contesta muy flojo o en español, la siguiente es más fácil. Si contesta bien, subí más rápido.`,
@@ -405,7 +417,7 @@ ${texto}`;
 function consignaResumen(p, texto) {
   return `Sos el profe de inglés de ${p.nombre} (de Argentina, nivel ${p.nivel || "sin medir"}). Acaba de tener esta charla de práctica oral.
 El audio (si viene) tiene solo lo que dijo ${p.nombre}; la escritura es automática y puede corregir sus errores: confiá en el audio.
-Devolvé SOLO este JSON, en español rioplatense (de vos), corto y con buena onda${p.ajustes.cargadas ? " (podés cargarlo un poco, con cariño)" : ""}:
+Devolvé SOLO este JSON, en español rioplatense (de vos), corto y con buena onda${p.ajustes.cargadas ? ` (podés ${p.ajustes.trato === "ella" ? "cargarla" : "cargarlo"} un poco, con cariño, con frases como "casi te sale" o "bien ahí, bola")` : ""}:
 {"bien":"1 frase sobre lo que hizo bien","correcciones":[{"dijo":"...","correcto":"...","regla":"1 línea"}],"palabras":[{"en":"...","es":"..."}],"pronunciacion":[{"palabra":"...","consejo":"..."}],"proxima":"1 frase: qué practicar la próxima vez"}
 Corregí SOLO lo que intentó decir en inglés: lo que dijo en español no es un error (la charla es en español a propósito).
 Máximo 6 correcciones (las que más se repiten o más importan), 8 palabras en inglés útiles que aparecieron o que le faltaron, 3 de pronunciación.
@@ -440,7 +452,7 @@ function pClave() {
     try {
       const r = await fetch(API.replace(/models\/$/, "models") + "?pageSize=1&key=" + encodeURIComponent(c));
       if (!r.ok) throw new Error((await r.json()).error?.message || r.status);
-      if ($("#nombre1")) perfil().nombre = $("#nombre1").value.trim() || "Yo";
+      if ($("#nombre1")) { perfil().nombre = $("#nombre1").value.trim() || "Yo"; porNombre(perfil()); }
       db.clave = c; guardar(); ir(pInicio);
     } catch (e) { $("#err").textContent = "Esa clave no anduvo: " + e.message; $("#guardar").disabled = false; }
   };
@@ -474,7 +486,7 @@ function pInicio() {
   app.querySelectorAll("[data-p]").forEach((b) => (b.onclick = () => { db.actual = b.dataset.p; guardar(); pInicio(); }));
   app.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => ir(pCharla, "charla", b.dataset.t)));
   $("#charlar").onclick = () => ir(pCharla, "charla", "libre");
-  $("#mas").onclick = () => { const n = prompt("¿Cómo se llama?"); if (n?.trim()) { const x = nuevoPerfil(n.trim()); db.perfiles.push(x); db.actual = x.id; guardar(); pInicio(); } };
+  $("#mas").onclick = () => { const n = prompt("¿Cómo se llama?"); if (n?.trim()) { const x = nuevoPerfil(n.trim()); porNombre(x); db.perfiles.push(x); db.actual = x.id; guardar(); pInicio(); } };
   $("#nivel").onclick = () => (p.informe ? ir(pInforme, p.informe) : ir(pCharla, "prueba"));
   $("#aj").onclick = () => ir(pAjustes);
   $("#errores").onclick = () => ir(pErrores);
@@ -715,6 +727,9 @@ function pAjustes() {
     ${opciones("idioma", [[1, "Más español"], [2, "Mitad y mitad"], [3, "Todo inglés"]], a.idioma)}
     <p class="suave">Con «Más español» el profe te habla en español y te mete las palabras en inglés de a poco.</p>
     <h2>El profe</h2>
+    <p class="suave">Te habla como a</p>
+    ${opciones("trato", [["el", "un chico"], ["ella", "una chica"]], a.trato)}
+    <p class="suave" style="margin-top:12px">Su voz</p>
     <select id="voz">${VOCES.map(([v, d]) => `<option value="${v}" ${v === a.voz ? "selected" : ""}>${v}: ${d}</option>`).join("")}</select>
     <label class="fila">Que me cargue con humor cuando me equivoco<input type="checkbox" id="cargadas" ${a.cargadas ? "checked" : ""}></label>
     <label class="fila">Que hable más despacio<input type="checkbox" id="lento" ${a.lento ? "checked" : ""}></label>
@@ -732,6 +747,7 @@ function pAjustes() {
   ["#nombre", "#voz", "#lento", "#cargadas", "#manos"].forEach((q) => ($(q).onchange = g));
   for (const [id, campo] of [["idioma", "idioma"], ["espera", "espera"]])
     $("#" + id).querySelectorAll("button").forEach((b) => (b.onclick = () => { a[campo] = +b.dataset.v; guardar(); $("#" + id).querySelectorAll("button").forEach((x) => x.classList.toggle("si", x === b)); }));
+  $("#trato").querySelectorAll("button").forEach((b) => (b.onclick = () => { a.trato = b.dataset.v; guardar(); $("#trato").querySelectorAll("button").forEach((x) => x.classList.toggle("si", x === b)); }));
   $("#v").onclick = () => { g(); ir(pInicio); };
   $("#clave").onclick = () => ir(pClave);
   if ($("#borrar")) $("#borrar").onclick = () => {

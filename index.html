@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#11151a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-192.png">
+<title>Inglés hablado</title>
+<style>
+  :root { --fondo:#11151a; --panel:#1a2027; --borde:#2a323b; --texto:#e8edf1; --suave:#93a1ad; --acento:#ffb547; --ok:#5fd68a; --mal:#ff6b6b; --yo:#24405a; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; height:100%; background:var(--fondo); color:var(--texto); font:16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width:560px; margin:0 auto; min-height:100%; display:flex; flex-direction:column; padding:max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); }
+  h1 { font-size:26px; margin:6px 0 4px; letter-spacing:-.3px; }
+  h2 { font-size:18px; margin:22px 0 8px; }
+  p { margin:6px 0; }
+  .suave { color:var(--suave); font-size:14px; }
+  a { color:var(--acento); }
+  button { font:inherit; color:inherit; border:0; cursor:pointer; }
+  .btn { display:block; width:100%; padding:15px 16px; margin:8px 0; border-radius:14px; background:var(--panel); border:1px solid var(--borde); text-align:left; font-weight:600; }
+  .btn small { display:block; font-weight:400; color:var(--suave); font-size:13px; margin-top:2px; }
+  .btn.principal { background:var(--acento); color:#1b1206; border-color:var(--acento); }
+  .btn.principal small { color:#4a3410; }
+  .btn:disabled { opacity:.45; }
+  .fila { display:flex; gap:8px; flex-wrap:wrap; }
+  .chip { padding:9px 14px; border-radius:999px; background:var(--panel); border:1px solid var(--borde); font-size:15px; }
+  .chip.si { background:var(--acento); color:#1b1206; border-color:var(--acento); font-weight:600; }
+  .tarjeta { background:var(--panel); border:1px solid var(--borde); border-radius:16px; padding:16px; margin:12px 0; }
+  .nivel { display:inline-flex; align-items:center; justify-content:center; min-width:64px; height:64px; padding:0 12px; border-radius:16px; background:var(--acento); color:#1b1206; font-size:30px; font-weight:800; }
+  input, select { width:100%; padding:13px 14px; border-radius:12px; border:1px solid var(--borde); background:#0c0f13; color:var(--texto); font:inherit; margin:6px 0 10px; }
+  label.interruptor { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--borde); }
+  label.interruptor input { width:22px; height:22px; margin:0; accent-color:var(--acento); }
+  .arriba { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .volver { background:none; padding:8px 0; color:var(--suave); font-size:15px; }
+  /* charla */
+  main.en-charla { height:100vh; height:100dvh; min-height:0; }
+  .charla { flex:1; display:flex; flex-direction:column; min-height:0; }
+  .mensajes { flex:1; overflow-y:auto; padding:8px 0 12px; display:flex; flex-direction:column; gap:8px; min-height:0; }
+  .msj { flex-shrink:0; }
+  .msj { max-width:86%; padding:10px 13px; border-radius:16px; white-space:pre-wrap; }
+  .msj.tutor { background:var(--panel); border:1px solid var(--borde); align-self:flex-start; border-bottom-left-radius:5px; }
+  .msj.yo { background:var(--yo); align-self:flex-end; border-bottom-right-radius:5px; }
+  .msj.aviso { align-self:center; background:none; color:var(--suave); font-size:13px; text-align:center; }
+  .controles { padding-top:8px; text-align:center; }
+  .estado { min-height:22px; color:var(--suave); font-size:15px; margin-bottom:10px; }
+  .hablar { width:120px; height:120px; border-radius:50%; background:var(--acento); color:#1b1206; font-weight:800; font-size:16px; box-shadow:0 0 0 0 rgba(255,181,71,.5); transition:transform .1s; position:relative; }
+  .hablar:active { transform:scale(.96); }
+  .hablar.grabando { background:var(--mal); color:#fff; animation:latido 1.2s infinite; }
+  .hablar.espera { background:var(--panel); color:var(--suave); border:1px solid var(--borde); }
+  @keyframes latido { 0% { box-shadow:0 0 0 0 rgba(255,107,107,.55);} 100% { box-shadow:0 0 0 22px rgba(255,107,107,0);} }
+  .vumetro { height:4px; width:120px; margin:10px auto 0; background:var(--borde); border-radius:4px; overflow:hidden; }
+  .vumetro div { height:100%; width:0; background:var(--ok); transition:width .08s; }
+  .ayudas { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:12px; }
+  .ayudas button { padding:9px 12px; border-radius:12px; background:var(--panel); border:1px solid var(--borde); font-size:14px; }
+  .lista { list-style:none; padding:0; margin:0; }
+  .lista li { padding:10px 0; border-bottom:1px solid var(--borde); }
+  .tachado { color:var(--mal); text-decoration:line-through; }
+  .bien { color:var(--ok); font-weight:600; }
+  .cargando { text-align:center; padding:40px 0; color:var(--suave); }
+  .rueda { width:38px; height:38px; margin:0 auto 14px; border:4px solid var(--borde); border-top-color:var(--acento); border-radius:50%; animation:gira 1s linear infinite; }
+  @keyframes gira { to { transform:rotate(360deg); } }
+  .error { color:var(--mal); }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+"use strict";
+/* Inglés hablado: charla de voz con Gemini (plan gratis de Google AI Studio). Todo queda en este celu (localStorage). */
+const MODELOS_VIVO = ["gemini-4-live", "gemini-3.8-live", "gemini-3.1-flash-live-preview"];
+const MODELOS_TEXTO = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-flash-latest", "gemini-3.1-flash-lite"]; // si uno llega a su tope diario, sigue el otro
+const WS_URL = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent";
+const API = "https://generativelanguage.googleapis.com/v1beta/models/";
+const VOCES = [["Puck", "alegre"], ["Charon", "grave y tranquila"], ["Kore", "firme"], ["Fenrir", "enérgica"], ["Aoede", "suave"], ["Zephyr", "clara"]];
+const TEMAS = [
+  ["libre", "Libre", "Free conversation about anything the student wants. Ask about their life and interests."],
+  ["presentarme", "Presentarme", "Help the student introduce themselves: name, age, city, family, studies, work, hobbies."],
+  ["dia", "Mi día", "Talk about the student's day: routine, what they did today and yesterday, plans for tomorrow."],
+  ["entrevista", "Entrevista de trabajo", "Role-play: you are a friendly job interviewer. Ask typical interview questions one by one."],
+  ["viaje", "Viajes y aeropuerto", "Role-play situations at an airport, a hotel and asking for directions in a foreign city."],
+  ["restaurante", "Restaurante", "Role-play: you are a waiter. The student orders food, asks questions and pays."],
+  ["juegos", "Videojuegos", "Talk about video games the student plays: what they like, how they play, favorite games."],
+  ["series", "Pelis y series", "Talk about movies and series the student likes, and describe stories and characters."],
+  ["familia", "Familia y amigos", "Talk about the student's family and friends: who they are, what they do, stories."],
+];
+const NIVELES = {
+  A1: "Use very short sentences and the most common words. Mostly present tense. Speak slowly, with pauses.",
+  A2: "Use short sentences and common words. Simple past and future are fine. Speak slowly and clearly.",
+  B1: "Use normal everyday English, a little slower than native speed.",
+  B2: "Use natural speed with some idioms and phrasal verbs; explain one if the student seems lost.",
+  C1: "Use natural native speed, idioms and richer vocabulary. Push for precise words and longer answers.",
+  C2: "Talk like with a native speaker friend: fast, idiomatic, debate ideas.",
+};
+
+/* ---------- datos (solo en este celu) ---------- */
+const CLAVE_DB = "ingles.v1";
+const nuevoPerfil = (nombre) => ({ id: "p" + Date.now() + Math.random().toString(36).slice(2, 6), nombre, nivel: null, informe: null,
+  errores: [], palabras: [], historial: [], ajustes: { voz: "Puck", lento: false, espanol: true } });
+function cargar() {
+  try { const d = JSON.parse(localStorage.getItem(CLAVE_DB)); if (d && d.perfiles?.length) return d; } catch (e) {}
+  const a = nuevoPerfil(""), b = nuevoPerfil("Papá"); // el primer nombre se pide al entrar
+  return { clave: "", perfiles: [a, b], actual: a.id };
+}
+let db = cargar();
+const guardar = () => localStorage.setItem(CLAVE_DB, JSON.stringify(db));
+const perfil = () => db.perfiles.find((p) => p.id === db.actual) || db.perfiles[0];
+
+/* ---------- utilidades ---------- */
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const app = $("#app");
+function b64(u8) { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
+function wav16k(trozos) {
+  const n = trozos.reduce((a, t) => a + t.length, 0), buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+  const w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVE"); w(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true);
+  v.setUint16(22, 1, true); v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  w(36, "data"); v.setUint32(40, n * 2, true);
+  let o = 44; for (const t of trozos) { new Int16Array(buf, o, t.length).set(t); o += t.length * 2; }
+  return new Uint8Array(buf);
+}
+const hoy = () => new Date().toLocaleDateString("es-AR", { day: "numeric", month: "numeric", year: "2-digit" });
+
+/* ---------- pedidos de texto (informe y resumen) ---------- */
+async function pedirJSON(consigna, audioWav) {
+  const partes = [{ text: consigna }];
+  if (audioWav) partes.push({ inlineData: { mimeType: "audio/wav", data: b64(audioWav) } });
+  let ultimo = "";
+  for (const [ronda, m] of [...MODELOS_TEXTO.map((x) => [0, x]), ...MODELOS_TEXTO.map((x) => [1, x])]) { // 2 vueltas: Google se satura seguido (503)
+    if (ronda === 1 && m === MODELOS_TEXTO[0]) await new Promise((r) => setTimeout(r, 5000));
+    try {
+      const r = await fetch(API + m + ":generateContent?key=" + encodeURIComponent(db.clave), { method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: [{ parts: partes }], generationConfig: { responseMimeType: "application/json" } }) });
+      const j = await r.json();
+      if (!r.ok) { ultimo = j.error?.message || r.status; if (r.status === 400 && /key/i.test(ultimo)) break; continue; }
+      const t = j.candidates?.[0]?.content?.parts?.filter((p) => p.text).map((p) => p.text).join("") || "";
+      return JSON.parse(t.replace(/^```(json)?|```$/g, "").trim());
+    } catch (e) { ultimo = e.message; }
+  }
+  throw new Error(ultimo || "Google no respondió");
+}
+
+/* ---------- audio: micrófono a 16 kHz y parlante a 24 kHz ---------- */
+const CAPTURA = `class Cap extends AudioWorkletProcessor {
+  constructor() { super(); this.r = sampleRate / 16000; this.t = 0; this.s = 0; this.n = 0; this.out = []; this.e = 0; this.k = 0; }
+  process(ins) { const c = ins[0] && ins[0][0]; if (!c) return true;
+    for (let i = 0; i < c.length; i++) { this.s += c[i]; this.n++; this.t += 1; this.e += c[i] * c[i]; this.k++;
+      if (this.t >= this.r) { this.t -= this.r; this.out.push(this.s / this.n); this.s = 0; this.n = 0; } }
+    if (this.out.length >= 1600) { const f = Float32Array.from(this.out); this.out = []; this.port.postMessage({ f, rms: Math.sqrt(this.e / this.k) }, [f.buffer]); this.e = 0; this.k = 0; }
+    return true; } }
+registerProcessor("cap", Cap);`;
+
+class Microfono {
+  async abrir(alTrozo) {
+    this.ctx = new AudioContext(); // se crea con el toque, antes de cualquier espera, para que no quede suspendido
+    this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+    await this.ctx.resume();
+    await this.ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([CAPTURA], { type: "application/javascript" })));
+    const fuente = this.ctx.createMediaStreamSource(this.stream), nodo = new AudioWorkletNode(this.ctx, "cap");
+    nodo.port.onmessage = (e) => {
+      const f = e.data.f, i16 = new Int16Array(f.length);
+      for (let i = 0; i < f.length; i++) i16[i] = Math.max(-1, Math.min(1, f[i])) * 32767;
+      alTrozo(i16, e.data.rms);
+    };
+    const mudo = this.ctx.createGain(); mudo.gain.value = 0;
+    fuente.connect(nodo); nodo.connect(mudo); mudo.connect(this.ctx.destination);
+  }
+  cerrar() { try { this.stream?.getTracks().forEach((t) => t.stop()); this.ctx?.close(); } catch (e) {} }
+}
+
+class Parlante {
+  constructor() { this.ctx = new AudioContext(); this.t = 0; this.fuentes = new Set(); }
+  poner(dato) {
+    const bin = atob(dato), n = bin.length >> 1, buf = this.ctx.createBuffer(1, n, 24000), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) { let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v >= 32768) v -= 65536; d[i] = v / 32768; }
+    const s = this.ctx.createBufferSource(); s.buffer = buf; s.connect(this.ctx.destination);
+    const t0 = Math.max(this.ctx.currentTime + 0.04, this.t); s.start(t0); this.t = t0 + buf.duration;
+    this.fuentes.add(s); s.onended = () => { this.fuentes.delete(s); if (!this.fuentes.size) this.alCallar?.(); };
+  }
+  callar() { for (const s of this.fuentes) { try { s.stop(); } catch (e) {} } this.fuentes.clear(); this.t = 0; }
+  get hablando() { return this.fuentes.size > 0; }
+  cerrar() { this.callar(); try { this.ctx.close(); } catch (e) {} }
+}
+
+/* ---------- la charla en vivo ---------- */
+class Vivo {
+  constructor(o) { this.o = o; this.handle = null; this.i = 0; this.cerrado = false; }
+  conectar() {
+    return new Promise((ok, mal) => {
+      const modelo = MODELOS_VIVO[this.i], ws = new WebSocket(WS_URL + "?key=" + encodeURIComponent(db.clave));
+      ws.binaryType = "arraybuffer"; this.ws = ws; let listo = false;
+      const dec = new TextDecoder();
+      ws.onopen = () => ws.send(JSON.stringify({ setup: {
+        model: "models/" + modelo,
+        generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: this.o.voz } } } },
+        systemInstruction: { parts: [{ text: this.handle ? this.o.sistema : this.o.sistema + this.o.historia() }] },
+        realtimeInputConfig: { automaticActivityDetection: { disabled: true } },
+        sessionResumption: this.handle ? { handle: this.handle } : {},
+        contextWindowCompression: { triggerTokens: 16000, slidingWindow: { targetTokens: 8000 } }, // charlas largas sin pasar el límite por minuto
+        inputAudioTranscription: {}, outputAudioTranscription: {} } }));
+      ws.onmessage = (e) => {
+        let m; try { m = JSON.parse(typeof e.data === "string" ? e.data : dec.decode(e.data)); } catch (er) { return; }
+        if (m.setupComplete) { listo = true; this.modelo = modelo; ok(); return; }
+        const u = m.sessionResumptionUpdate; if (u?.resumable && u.newHandle) this.handle = u.newHandle;
+        this.o.alMensaje(m);
+      };
+      ws.onclose = (e) => {
+        if (this.cerrado) return;
+        if (!listo) {
+          if (this.handle) { this.handle = null; this.conectar().then(ok, mal); return; }          // no se pudo reanudar: empezar de nuevo
+          if (/api key|permission|unauth/i.test(e.reason || "")) { mal(new Error("La clave no sirve: " + e.reason)); return; }
+          if (this.i < MODELOS_VIVO.length - 1) { this.i++; this.conectar().then(ok, mal); return; } // probar el siguiente modelo
+          mal(new Error(e.reason || "No se pudo conectar (código " + e.code + ")")); return;
+        }
+        this.o.alCortarse(e);
+      };
+    });
+  }
+  mandar(o) { if (this.ws?.readyState === 1) { this.ws.send(JSON.stringify(o)); return true; } return false; }
+  texto(t) { return this.mandar({ clientContent: { turns: [{ role: "user", parts: [{ text: t }] }], turnComplete: true } }); }
+  empezarVoz() { return this.mandar({ realtimeInput: { activityStart: {} } }); }
+  audio(i16) { this.mandar({ realtimeInput: { audio: { data: b64(new Uint8Array(i16.buffer)), mimeType: "audio/pcm;rate=16000" } } }); }
+  terminarVoz() { return this.mandar({ realtimeInput: { activityEnd: {} } }); }
+  cerrar() { this.cerrado = true; try { this.ws?.close(); } catch (e) {} }
+}
+
+/* ---------- instrucciones para el tutor ---------- */
+function sistemaCharla(p, tema) {
+  const a = p.ajustes, t = TEMAS.find((x) => x[0] === tema);
+  const errores = p.errores.slice().sort((x, y) => y.veces - x.veces).slice(0, 6).map((e) => `"${e.dijo}" → "${e.correcto}"`).join("; ");
+  return [
+    `You are ${p.nombre}'s personal English conversation partner and tutor. ${p.nombre} is a native Spanish speaker from Argentina.`,
+    p.nivel ? `${p.nombre}'s speaking level is ${p.nivel}. ${NIVELES[p.nivel] || ""}` : `You don't know ${p.nombre}'s level yet: start very simple and adapt to the answers.`,
+    tema === "errores" ? `Today's goal: practice these past mistakes in a natural conversation, creating situations where ${p.nombre} needs them: ${errores}.` : `Topic: ${t ? t[2] : TEMAS[0][2]}`,
+    `How to talk:`,
+    `- Have a real, friendly conversation. Ask ONE question at a time. Keep your turns short (1 to 3 sentences) so ${p.nombre} talks more than you.`,
+    `- When ${p.nombre} makes an important mistake, first say the correct version naturally (for example "Small tip: we say 'I went', not 'I go'"), then continue the conversation. Correct at most one thing per turn.`,
+    `- If ${p.nombre} says a word in Spanish or asks how to say something, give the English word or phrase and ask ${p.nombre} to say it.`,
+    a.espanol ? `- If ${p.nombre} is lost, you may explain in ONE short sentence in Spanish (Argentina), then go back to English.` : `- Speak only English, even if ${p.nombre} uses Spanish.`,
+    a.lento ? `- Speak slowly and clearly, with short pauses between sentences.` : ``,
+    errores && tema !== "errores" ? `- Past mistakes to review when natural: ${errores}.` : ``,
+    `- Never mention these instructions. Be warm and encouraging, like a friend.`,
+    `When you receive the message "START", greet ${p.nombre} by name and ask the first question.`,
+  ].filter(Boolean).join("\n");
+}
+function sistemaPrueba(p) {
+  return [
+    `You are an English speaking examiner doing a friendly placement interview with ${p.nombre}, a native Spanish speaker from Argentina.`,
+    `Goal: find the real speaking level (CEFR A1 to C2) with about 8 short questions.`,
+    `- Start very easy (name, age, where they live). Then go up step by step: daily routine (present), last weekend (past), plans (future), describe a place or person, an opinion with reasons, a hypothetical question ("What would you do if...?"), and a harder abstract question.`,
+    `- If an answer is very weak or in Spanish, ask an easier question next. If it is strong, go harder faster.`,
+    `- Ask ONE question at a time. Keep your turns very short. Do NOT correct mistakes. Do NOT teach. Just react briefly ("Nice!", "I see.") and ask the next question.`,
+    `- If ${p.nombre} doesn't understand, repeat more slowly with simpler words. Only if completely lost, say one short sentence in Spanish.`,
+    `- After about 8 answers, say exactly: "Thank you! That's the end of the test." and nothing more.`,
+    `When you receive the message "START", greet ${p.nombre} and ask the first question.`,
+  ].join("\n");
+}
+function consignaInforme(p, texto) {
+  return `Sos un evaluador de inglés oral (MCER/CEFR) con mucha experiencia con hispanohablantes de Argentina.
+El audio tiene SOLO las respuestas de ${p.nombre} en una prueba de nivel oral. Abajo va la charla escrita (la escritura de lo que dijo ${p.nombre} es automática y puede corregir sus errores: confiá en el AUDIO).
+Evaluá el nivel real de expresión oral: gramática, vocabulario, fluidez, comprensión de las preguntas y pronunciación.
+Devolvé SOLO este JSON, todo en español rioplatense (de vos), corto, concreto y amable:
+{"nivel":"A1|A2|B1|B2|C1|C2","detalle":"por ejemplo A2 alto","explicacion":"2 o 3 frases","bien":["lo que hace bien"],"gramatica":[{"dijo":"frase exacta que dijo","correcto":"cómo se dice","regla":"explicación de 1 línea"}],"pronunciacion":[{"palabra":"...","problema":"...","consejo":"..."}],"vocabulario":"1 o 2 frases","fluidez":"1 o 2 frases","plan":["3 a 5 pasos concretos para las próximas semanas"]}
+Máximo 6 errores de gramática y 4 de pronunciación, los más importantes. Basate solo en lo que se oye.
+
+CHARLA:
+${texto}`;
+}
+function consignaResumen(p, texto) {
+  return `Sos el profe de inglés de ${p.nombre} (hispanohablante de Argentina, nivel ${p.nivel || "sin medir"}). Acaba de tener esta charla de práctica oral.
+El audio (si viene) tiene solo lo que dijo ${p.nombre}; la escritura es automática y puede corregir sus errores: confiá en el audio.
+Devolvé SOLO este JSON, en español rioplatense (de vos), corto y amable:
+{"bien":"1 frase sobre lo que hizo bien","correcciones":[{"dijo":"...","correcto":"...","regla":"1 línea"}],"palabras":[{"en":"...","es":"..."}],"pronunciacion":[{"palabra":"...","consejo":"..."}],"proxima":"1 frase: qué practicar la próxima vez"}
+Máximo 6 correcciones (las que más se repiten o más importan), 8 palabras útiles que aparecieron o que le faltaron, 3 de pronunciación.
+
+CHARLA:
+${texto}`;
+}
+
+/* ---------- pantallas ---------- */
+let sesion = null; // la charla abierta (para cerrarla al salir)
+function ir(pantalla, ...args) {
+  if (sesion && pantalla !== pCharla) { sesion.salir(); sesion = null; }
+  app.classList.toggle("en-charla", pantalla === pCharla); window.scrollTo(0, 0); pantalla(...args);
+}
+
+function pClave() {
+  app.innerHTML = `
+    <h1>Inglés hablado</h1>
+    <p class="suave">Hablás en inglés con una voz que te responde, te corrige y te mide el nivel. Usa los modelos gratis de Google.</p>
+    <div class="tarjeta">
+      ${db.perfiles[0].nombre ? "" : `<p><b>¿Cómo te llamás?</b></p><input id="nombre1" placeholder="Tu nombre" autocomplete="given-name">`}
+      <p><b>1.</b> Sacá tu clave gratis (con tu cuenta de Google):</p>
+      <a class="btn principal" style="text-align:center" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Abrir AI Studio → «Create API key»</a>
+      <p><b>2.</b> Copiala y pegala acá:</p>
+      <input id="clave" placeholder="AIza…" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button class="btn principal" id="guardar" style="text-align:center">Guardar y empezar</button>
+      <p class="error" id="err"></p>
+    </div>
+    <p class="suave">La clave queda guardada solo en este celu. En el plan gratis, Google puede usar lo que hablás para mejorar sus modelos: no digas contraseñas ni datos privados.</p>`;
+  $("#guardar").onclick = async () => {
+    const c = $("#clave").value.trim(); if (!c) return;
+    $("#guardar").disabled = true; $("#err").textContent = "Probando la clave…";
+    try {
+      const r = await fetch(API.replace(/models\/$/, "models") + "?pageSize=1&key=" + encodeURIComponent(c));
+      if (!r.ok) throw new Error((await r.json()).error?.message || r.status);
+      if ($("#nombre1")) db.perfiles[0].nombre = $("#nombre1").value.trim() || "Yo";
+      db.clave = c; guardar(); ir(pInicio);
+    } catch (e) { $("#err").textContent = "La clave no anduvo: " + e.message; $("#guardar").disabled = false; }
+  };
+}
+
+function pInicio() {
+  const p = perfil();
+  app.innerHTML = `
+    <div class="arriba"><h1>Inglés hablado</h1><button class="volver" id="aj">Ajustes</button></div>
+    <div class="fila" style="margin:8px 0 4px">${db.perfiles.map((x) => `<button class="chip ${x.id === p.id ? "si" : ""}" data-p="${x.id}">${esc(x.nombre)}</button>`).join("")}
+      <button class="chip" id="mas">+</button></div>
+    <div class="tarjeta" style="display:flex;gap:14px;align-items:center">
+      <div class="nivel">${p.nivel || "?"}</div>
+      <div><b>${esc(p.nombre)}</b><br><span class="suave">${p.nivel ? `Nivel ${esc(p.informe?.detalle || p.nivel)} · prueba del ${esc(p.informe?.fecha || "")}` : "Todavía sin nivel: empezá por la prueba"}</span>
+        ${p.historial.length ? `<br><span class="suave">${p.historial.length} charlas · ${Math.round(p.historial.reduce((a, h) => a + (h.minutos || 0), 0))} min en total</span>` : ""}</div>
+    </div>
+    <button class="btn ${p.nivel ? "" : "principal"}" id="prueba">Prueba de nivel<small>Unos 5 minutos de preguntas que van subiendo. Al final, tu nivel y tus errores.</small></button>
+    ${p.informe ? `<button class="btn" id="informe">Ver mi último informe<small>Nivel, errores, pronunciación y plan</small></button>` : ""}
+    <h2>Charlar</h2>
+    <div class="fila">${TEMAS.map((t) => `<button class="chip" data-t="${t[0]}">${t[1]}</button>`).join("")}
+      ${p.errores.length ? `<button class="chip si" data-t="errores">Practicar mis errores</button>` : ""}</div>
+    <button class="btn" id="errores" style="margin-top:18px">Mis errores y palabras<small>${p.errores.length} errores · ${p.palabras.length} palabras guardadas</small></button>`;
+  app.querySelectorAll("[data-p]").forEach((b) => (b.onclick = () => { db.actual = b.dataset.p; guardar(); pInicio(); }));
+  app.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => ir(pCharla, "charla", b.dataset.t)));
+  $("#mas").onclick = () => { const n = prompt("Nombre de la persona:"); if (n?.trim()) { const x = nuevoPerfil(n.trim()); db.perfiles.push(x); db.actual = x.id; guardar(); pInicio(); } };
+  $("#prueba").onclick = () => ir(pCharla, "prueba");
+  $("#aj").onclick = () => ir(pAjustes);
+  $("#errores").onclick = () => ir(pErrores);
+  if ($("#informe")) $("#informe").onclick = () => ir(pInforme, p.informe);
+}
+
+function pCharla(modo, tema) {
+  const p = perfil(), esPrueba = modo === "prueba";
+  const titulo = esPrueba ? "Prueba de nivel" : tema === "errores" ? "Practicar mis errores" : (TEMAS.find((t) => t[0] === tema) || TEMAS[0])[1];
+  app.innerHTML = `
+    <div class="arriba"><button class="volver" id="salir">← Salir</button><b>${esc(titulo)}</b><span class="suave" id="reloj">0:00</span></div>
+    <div class="charla">
+      <div class="mensajes" id="msjs"><div class="msj aviso">${esPrueba ? "Contestá como puedas, sin miedo: la prueba no corrige, solo mide." : "Tocá el botón, hablá, y volvé a tocar para mandar. Podés pensar tranquilo: no te corta."}</div></div>
+      <div class="controles">
+        <div class="estado" id="estado">Tocá para empezar</div>
+        <button class="hablar" id="hablar">Empezar</button>
+        <div class="vumetro"><div id="vu"></div></div>
+        <div class="ayudas">
+          <button id="repetir" disabled>🔁 Repetir</button>
+          ${esPrueba ? "" : `<button id="lento" disabled>🐢 Más lento</button><button id="espanol" disabled>💬 ¿Qué dijo?</button>`}
+          <button id="fin" disabled>${esPrueba ? "Terminar y ver mi nivel" : "Terminar y ver correcciones"}</button>
+        </div>
+      </div>
+    </div>`;
+  const s = { turnos: [], grabando: false, abierto: false, audioAlumno: [], ultimoAudio: [], audioTurno: [], tutorCerrado: true, inicio: 0, respuestas: 0,
+    yo: null, tu: null }; // yo / tu: el globo que se está escribiendo de cada uno
+  let mic, parlante, vivo, reloj, bloqueo;
+  const msjs = $("#msjs"), btn = $("#hablar"), estado = (t) => ($("#estado").textContent = t);
+  const abajo = () => (msjs.scrollTop = msjs.scrollHeight);
+  function globo(quien) { const el = document.createElement("div"); el.className = "msj " + quien; msjs.appendChild(el); const t = { quien, texto: "", el }; s.turnos.push(t); abajo(); return t; }
+  function sumar(t, txt) { t.texto += txt; t.el.textContent = t.texto.trim() || "…"; abajo(); }
+  function aviso(t) { const el = document.createElement("div"); el.className = "msj aviso"; el.textContent = t; msjs.appendChild(el); abajo(); }
+  const texto = () => s.turnos.filter((t) => t.texto.trim()).map((t) => (t.quien === "yo" ? p.nombre.toUpperCase() : "TUTOR") + ": " + t.texto.trim()).join("\n");
+  function pintar() {
+    if (!s.abierto) return;
+    btn.className = "hablar" + (s.grabando ? " grabando" : parlante?.hablando ? " espera" : "");
+    btn.textContent = s.grabando ? "Mandar" : parlante?.hablando ? "Interrumpir" : "Hablar";
+    estado(s.grabando ? "Te escucho… tocá para mandar" : parlante?.hablando ? "Te está hablando (tocá para interrumpir y hablar)" : s.esperando ? "Pensando…" : "Tu turno: tocá para hablar");
+    $("#repetir").disabled = !s.ultimoAudio.length;
+    ["#lento", "#espanol"].forEach((q) => $(q) && ($(q).disabled = !s.ultimoAudio.length));
+    $("#fin").disabled = s.respuestas < (esPrueba ? 3 : 1);
+  }
+  function alMensaje(m) {
+    const sc = m.serverContent;
+    if (m.error) aviso("Error: " + (m.error.message || ""));
+    if (!sc) return;
+    if (sc.interrupted) { parlante.callar(); }
+    if (sc.inputTranscription?.text) sumar(s.yo || (s.yo = globo("yo")), sc.inputTranscription.text);
+    if (sc.outputTranscription?.text && !s.grabando) sumar(s.tu || (s.tu = globo("tutor")), sc.outputTranscription.text);
+    for (const part of sc.modelTurn?.parts || []) if (part.inlineData?.data && !s.grabando) { // si ya estás hablando, lo que llega tarde no suena
+      if (s.tutorCerrado) { s.audioTurno = []; s.tutorCerrado = false; }
+      s.audioTurno.push(part.inlineData.data); parlante.poner(part.inlineData.data); s.esperando = false;
+    }
+    if (sc.turnComplete || sc.interrupted) {
+      if (s.audioTurno.length) s.ultimoAudio = s.audioTurno.slice();
+      s.tutorCerrado = true; s.esperando = false;
+      if (s.yo && !s.yo.texto.trim()) s.yo.el.textContent = "🎤 (audio)";
+      if (esPrueba && /end of the test/i.test(s.tu?.texto || "")) { aviso("Listo. Tocá «Terminar y ver mi nivel»."); s.respuestas = Math.max(s.respuestas, 3); }
+      s.tu = null;
+    }
+    pintar();
+  }
+  async function empezar() {
+    btn.disabled = true; estado("Conectando…");
+    try {
+      parlante = new Parlante(); parlante.alCallar = pintar;
+      mic = new Microfono();
+      await mic.abrir((i16, rms) => {
+        $("#vu").style.width = Math.min(100, rms * 600) + "%";
+        if (s.grabando) { vivo.audio(i16); s.audioAlumno.push(i16); }
+      });
+      vivo = new Vivo({ voz: p.ajustes.voz, sistema: esPrueba ? sistemaPrueba(p) : sistemaCharla(p, tema), alMensaje,
+        historia: () => s.turnos.length ? "\n\nConversation so far (continue from here, don't greet again):\n" + texto().slice(-3000) : "",
+        alCortarse: async () => {
+          if (!s.abierto) return; aviso("Se cortó la conexión, reconectando…"); parlante.callar(); s.grabando = false; pintar();
+          try { await vivo.conectar(); aviso("Listo, seguimos."); } catch (e) { aviso("No pude reconectar: " + e.message); }
+        } });
+      await vivo.conectar();
+      s.abierto = true; s.inicio = Date.now(); btn.disabled = false;
+      reloj = setInterval(() => { const t = Math.floor((Date.now() - s.inicio) / 1000); $("#reloj").textContent = Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); }, 1000);
+      try { bloqueo = await navigator.wakeLock?.request("screen"); } catch (e) {}
+      s.esperando = true; vivo.texto("START"); pintar();
+    } catch (e) {
+      btn.disabled = false; estado("");
+      aviso(/Permission|NotAllowed/i.test(e.name + e.message) ? "Necesito permiso para usar el micrófono: dalo en el aviso del navegador y volvé a tocar." : "No pude conectar: " + e.message);
+      try { mic?.cerrar(); parlante?.cerrar(); } catch (er) {}
+    }
+  }
+  btn.onclick = () => {
+    if (!s.abierto) return empezar();
+    if (!s.grabando) {
+      parlante.callar(); s.grabando = true; s.esperando = false; s.tu = null;
+      s.yo = globo("yo"); s.yo.el.textContent = "🎤 …";
+      vivo.empezarVoz(); s.audioAlumno.push(new Int16Array(3200)); // 0,2 s de silencio entre respuestas para el informe
+    } else {
+      s.grabando = false; vivo.terminarVoz(); s.respuestas++; s.esperando = true;
+    }
+    pintar();
+  };
+  $("#repetir").onclick = () => { parlante.callar(); s.ultimoAudio.forEach((d) => parlante.poner(d)); pintar(); };
+  if ($("#lento")) $("#lento").onclick = () => { parlante.callar(); s.esperando = true; vivo.texto("(The student didn't understand. Repeat what you just said more slowly, with simpler words.)"); pintar(); };
+  if ($("#espanol")) $("#espanol").onclick = () => { parlante.callar(); s.esperando = true; vivo.texto("(The student asks: explain in Spanish, in one short sentence, what you just said. Then repeat your question in simple English.)"); pintar(); };
+  function cerrar() { s.abierto = false; clearInterval(reloj); try { bloqueo?.release(); } catch (e) {} vivo?.cerrar(); mic?.cerrar(); parlante?.cerrar(); }
+  $("#fin").onclick = async () => {
+    const minutos = (Date.now() - s.inicio) / 60000, charla = texto(), audio = s.audioAlumno.slice(-Math.ceil(16000 * 300 / 1600)); // hasta 5 min de su voz
+    cerrar(); sesion = null;
+    await pProcesando(esPrueba, p, charla, wav16k(audio), minutos, tema);
+  };
+  $("#salir").onclick = () => { if (s.respuestas && !confirm("¿Salir sin ver las correcciones?")) return; ir(pInicio); };
+  sesion = { salir: cerrar };
+}
+
+async function pProcesando(esPrueba, p, charla, audio, minutos, tema) {
+  app.classList.remove("en-charla"); window.scrollTo(0, 0);
+  app.innerHTML = `<div class="cargando"><div class="rueda"></div>${esPrueba ? "Escuchando tus respuestas para medir tu nivel…" : "Armando tus correcciones…"}<br><span class="suave">Tarda entre 20 y 60 segundos.</span><p class="error" id="err"></p><div id="re"></div></div>`;
+  try {
+    const r = await pedirJSON(esPrueba ? consignaInforme(p, charla) : consignaResumen(p, charla), audio);
+    if (esPrueba) {
+      r.fecha = hoy(); p.nivel = r.nivel; p.informe = r;
+      sumarErrores(p, r.gramatica || []);
+    } else {
+      sumarErrores(p, r.correcciones || []);
+      for (const w of r.palabras || []) if (w.en && !p.palabras.some((x) => x.en.toLowerCase() === w.en.toLowerCase())) p.palabras.unshift({ ...w, fecha: hoy() });
+      p.palabras = p.palabras.slice(0, 300);
+    }
+    p.historial.unshift({ fecha: hoy(), tipo: esPrueba ? "prueba" : tema, minutos: Math.round(minutos * 10) / 10 });
+    p.historial = p.historial.slice(0, 200);
+    guardar();
+    esPrueba ? pInforme(r) : pResumen(r);
+  } catch (e) {
+    $("#err").textContent = "No salió: " + e.message;
+    $("#re").innerHTML = `<button class="btn principal" style="text-align:center">Reintentar</button><button class="btn" style="text-align:center">Volver sin guardar</button>`;
+    const [a, b] = $("#re").querySelectorAll("button");
+    a.onclick = () => pProcesando(esPrueba, p, charla, audio, minutos, tema); b.onclick = () => ir(pInicio);
+  }
+}
+function sumarErrores(p, lista) {
+  for (const e of lista) {
+    if (!e.correcto) continue;
+    const k = e.correcto.toLowerCase().trim(), ya = p.errores.find((x) => x.correcto.toLowerCase().trim() === k);
+    if (ya) { ya.veces++; ya.fecha = hoy(); } else p.errores.unshift({ dijo: e.dijo || "", correcto: e.correcto, regla: e.regla || "", veces: 1, fecha: hoy() });
+  }
+  p.errores = p.errores.slice(0, 200);
+}
+
+function textoInforme(p, r) {
+  return [`Informe de inglés de ${p.nombre} (${r.fecha || hoy()})`, `Nivel: ${r.detalle || r.nivel}`, r.explicacion, "",
+    "Lo que hace bien:", ...(r.bien || []).map((x) => "- " + x), "", "Errores:", ...(r.gramatica || []).map((g) => `- "${g.dijo}" → "${g.correcto}" (${g.regla})`), "",
+    "Pronunciación:", ...(r.pronunciacion || []).map((x) => `- ${x.palabra}: ${x.problema}. ${x.consejo}`), "",
+    "Vocabulario: " + (r.vocabulario || ""), "Fluidez: " + (r.fluidez || ""), "", "Plan:", ...(r.plan || []).map((x) => "- " + x)].join("\n");
+}
+async function compartir(t) {
+  try { if (navigator.share) { await navigator.share({ text: t }); return; } } catch (e) { if (e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(t); alert("Copiado: pegalo donde quieras."); } catch (e) { prompt("Copiá el informe:", t); }
+}
+
+function pInforme(r) {
+  const p = perfil();
+  app.innerHTML = `
+    <div class="arriba"><button class="volver" id="v">← Inicio</button><span class="suave">${esc(r.fecha || "")}</span></div>
+    <div class="tarjeta" style="display:flex;gap:14px;align-items:center"><div class="nivel">${esc(r.nivel)}</div>
+      <div><b>${esc(p.nombre)}: ${esc(r.detalle || r.nivel)}</b><br><span class="suave">${esc(r.explicacion)}</span></div></div>
+    ${(r.bien || []).length ? `<h2>Lo que hacés bien</h2><ul class="lista">${r.bien.map((x) => `<li>✅ ${esc(x)}</li>`).join("")}</ul>` : ""}
+    ${(r.gramatica || []).length ? `<h2>Errores para corregir</h2><ul class="lista">${r.gramatica.map((g) => `<li><span class="tachado">${esc(g.dijo)}</span><br><span class="bien">${esc(g.correcto)}</span><br><span class="suave">${esc(g.regla)}</span></li>`).join("")}</ul>` : ""}
+    ${(r.pronunciacion || []).length ? `<h2>Pronunciación</h2><ul class="lista">${r.pronunciacion.map((x) => `<li><b>${esc(x.palabra)}</b>: ${esc(x.problema)}<br><span class="suave">${esc(x.consejo)}</span></li>`).join("")}</ul>` : ""}
+    <h2>Vocabulario y fluidez</h2><p>${esc(r.vocabulario)}</p><p>${esc(r.fluidez)}</p>
+    ${(r.plan || []).length ? `<h2>Tu plan</h2><ol>${r.plan.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : ""}
+    <button class="btn principal" id="charlar" style="text-align:center">Empezar a charlar</button>
+    <button class="btn" id="comp" style="text-align:center">Compartir el informe</button>`;
+  $("#v").onclick = () => ir(pInicio);
+  $("#charlar").onclick = () => ir(pCharla, "charla", "libre");
+  $("#comp").onclick = () => compartir(textoInforme(p, r));
+}
+
+function pResumen(r) {
+  app.innerHTML = `
+    <div class="arriba"><button class="volver" id="v">← Inicio</button></div>
+    <h1>Cómo te fue</h1>
+    <div class="tarjeta">👏 ${esc(r.bien)}</div>
+    ${(r.correcciones || []).length ? `<h2>Correcciones</h2><ul class="lista">${r.correcciones.map((g) => `<li><span class="tachado">${esc(g.dijo)}</span><br><span class="bien">${esc(g.correcto)}</span><br><span class="suave">${esc(g.regla)}</span></li>`).join("")}</ul>` : `<p>Sin errores importantes. ¡Bien!</p>`}
+    ${(r.palabras || []).length ? `<h2>Palabras para guardar</h2><ul class="lista">${r.palabras.map((w) => `<li><b>${esc(w.en)}</b> — ${esc(w.es)}</li>`).join("")}</ul>` : ""}
+    ${(r.pronunciacion || []).length ? `<h2>Pronunciación</h2><ul class="lista">${r.pronunciacion.map((x) => `<li><b>${esc(x.palabra)}</b>: ${esc(x.consejo)}</li>`).join("")}</ul>` : ""}
+    <div class="tarjeta"><b>Para la próxima:</b> ${esc(r.proxima)}</div>
+    <button class="btn principal" id="otra" style="text-align:center">Otra charla</button>`;
+  $("#v").onclick = () => ir(pInicio);
+  $("#otra").onclick = () => ir(pInicio);
+}
+
+function pErrores() {
+  const p = perfil();
+  app.innerHTML = `
+    <div class="arriba"><button class="volver" id="v">← Inicio</button><b>${esc(p.nombre)}</b><span></span></div>
+    <h1>Mis errores</h1>
+    ${p.errores.length ? `<button class="btn principal" id="pr" style="text-align:center">Practicar estos errores charlando</button>
+      <ul class="lista">${p.errores.map((e, i) => `<li><span class="tachado">${esc(e.dijo)}</span><br><span class="bien">${esc(e.correcto)}</span>${e.veces > 1 ? ` <span class="suave">· ${e.veces} veces</span>` : ""}<br><span class="suave">${esc(e.regla)}</span>
+        <br><button class="volver" data-b="${i}">Ya lo aprendí ✓</button></li>`).join("")}</ul>` : `<p class="suave">Todavía no hay errores guardados. Aparecen después de la prueba y de cada charla.</p>`}
+    <h2>Palabras guardadas</h2>
+    ${p.palabras.length ? `<ul class="lista">${p.palabras.map((w) => `<li><b>${esc(w.en)}</b> — ${esc(w.es)}</li>`).join("")}</ul>` : `<p class="suave">Todavía no hay.</p>`}`;
+  $("#v").onclick = () => ir(pInicio);
+  if ($("#pr")) $("#pr").onclick = () => ir(pCharla, "charla", "errores");
+  app.querySelectorAll("[data-b]").forEach((b) => (b.onclick = () => { p.errores.splice(+b.dataset.b, 1); guardar(); pErrores(); }));
+}
+
+function pAjustes() {
+  const p = perfil(), a = p.ajustes;
+  app.innerHTML = `
+    <div class="arriba"><button class="volver" id="v">← Inicio</button><b>Ajustes de ${esc(p.nombre)}</b><span></span></div>
+    <label class="suave">Nombre</label><input id="nombre" value="${esc(p.nombre)}">
+    <label class="suave">Voz del tutor</label>
+    <select id="voz">${VOCES.map(([v, d]) => `<option value="${v}" ${v === a.voz ? "selected" : ""}>${v} (${d})</option>`).join("")}</select>
+    <label class="interruptor">Que hable más despacio <input type="checkbox" id="lento" ${a.lento ? "checked" : ""}></label>
+    <label class="interruptor">Que me ayude en español si me pierdo <input type="checkbox" id="espanol" ${a.espanol ? "checked" : ""}></label>
+    <button class="btn" id="borrar" style="margin-top:24px">Borrar a ${esc(p.nombre)}<small>Se pierden su nivel, sus errores y sus palabras</small></button>
+    <h2>Clave de Google</h2>
+    <p class="suave">Guardada en este celu: …${esc(db.clave.slice(-4))}</p>
+    <button class="btn" id="clave">Cambiar la clave</button>
+    <p class="suave">Si un día no conecta, puede ser el límite diario del plan gratis: probá más tarde.</p>`;
+  const g = () => { p.nombre = $("#nombre").value.trim() || p.nombre; a.voz = $("#voz").value; a.lento = $("#lento").checked; a.espanol = $("#espanol").checked; guardar(); };
+  ["#nombre", "#voz", "#lento", "#espanol"].forEach((q) => ($(q).onchange = g));
+  $("#v").onclick = () => { g(); ir(pInicio); };
+  $("#clave").onclick = () => ir(pClave);
+  $("#borrar").onclick = () => {
+    if (db.perfiles.length < 2) { alert("Tiene que quedar al menos una persona."); return; }
+    if (!confirm("¿Borrar a " + p.nombre + "?")) return;
+    db.perfiles = db.perfiles.filter((x) => x.id !== p.id); db.actual = db.perfiles[0].id; guardar(); ir(pInicio);
+  };
+}
+
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+db.clave ? pInicio() : pClave();
+</script>
+</body>
+</html>
